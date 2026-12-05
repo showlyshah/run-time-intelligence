@@ -1,7 +1,7 @@
 name: LoganTech Expenses Tracker Android APK
 on:
   push:
-    branches: [main]
+    branches: [main, design/10-distinct-ui-styles]
     paths:
       - "expense-tracker/**"
       - ".github/workflows/mymoney-apk.yml"
