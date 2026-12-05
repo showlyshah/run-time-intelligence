@@ -156,7 +156,10 @@ class Store(c:android.content.Context):SQLiteOpenHelper(c,"mymoney.db",null,6) {
 
 }
 
-private class NeumorphicSurfaceDrawable(private val fill:Int,private val radius:Float,private val density:Float):android.graphics.drawable.Drawable(){
+private class NeumorphicSurfaceDrawable(
+ private val fill:Int,private val radius:Float,private val density:Float,
+ private val lightShadow:Int,private val darkShadow:Int
+):android.graphics.drawable.Drawable(){
  private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
  override fun draw(canvas:Canvas){
   val inset=12f*density
@@ -164,9 +167,9 @@ private class NeumorphicSurfaceDrawable(private val fill:Int,private val radius:
   val rect=RectF(b.left+inset,b.top+inset,b.right-inset,b.bottom-inset)
   if(rect.width()<=0f||rect.height()<=0f)return
   paint.style=Paint.Style.FILL;paint.color=fill
-  paint.setShadowLayer(10f*density,5f*density,5f*density,0xFFB8C1CD.toInt())
+  paint.setShadowLayer(10f*density,5f*density,5f*density,darkShadow)
   canvas.drawRoundRect(rect,radius,radius,paint)
-  paint.setShadowLayer(10f*density,-5f*density,-5f*density,0xFFFFFFFF.toInt())
+  paint.setShadowLayer(10f*density,-5f*density,-5f*density,lightShadow)
   canvas.drawRoundRect(rect,radius,radius,paint)
   paint.clearShadowLayer();paint.color=fill
   canvas.drawRoundRect(rect,radius,radius,paint)
@@ -175,9 +178,22 @@ private class NeumorphicSurfaceDrawable(private val fill:Int,private val radius:
  override fun setColorFilter(colorFilter:ColorFilter?){paint.colorFilter=colorFilter;invalidateSelf()}
  @Suppress("DEPRECATION") override fun getOpacity():Int=android.graphics.PixelFormat.TRANSLUCENT
 }
-private class NeumorphicPressedDrawable(private val fill:Int,private val radius:Float,private val density:Float):android.graphics.drawable.Drawable(){
+private class NeumorphicPressedDrawable(
+ private val fill:Int,private val radius:Float,private val density:Float,
+ private val highlight:Int,private val edge:Int
+):android.graphics.drawable.Drawable(){
  private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
- override fun draw(canvas:Canvas){val b=bounds;val r=RectF(b.left+2*density,b.top+2*density,b.right-2*density,b.bottom-2*density);paint.color=0xFFD4DBE5.toInt();paint.style=Paint.Style.FILL;paint.setShadowLayer(5*density,2*density,2*density,0xFFB8C1CD.toInt());canvas.drawRoundRect(r,radius,radius,paint);paint.clearShadowLayer();paint.color=fill;canvas.drawRoundRect(r,radius,radius,paint);paint.color=0xFFB7C0CC.toInt();paint.style=Paint.Style.STROKE;paint.strokeWidth=1*density;canvas.drawRoundRect(r,radius,radius,paint);paint.style=Paint.Style.FILL}
+ override fun draw(canvas:Canvas){
+  val b=bounds
+  val r=RectF(b.left+2*density,b.top+2*density,b.right-2*density,b.bottom-2*density)
+  paint.color=fill;paint.style=Paint.Style.FILL
+  paint.setShadowLayer(5*density,2*density,2*density,edge)
+  canvas.drawRoundRect(r,radius,radius,paint)
+  paint.clearShadowLayer();paint.color=fill
+  canvas.drawRoundRect(r,radius,radius,paint)
+  paint.color=highlight;paint.style=Paint.Style.STROKE;paint.strokeWidth=1*density
+  canvas.drawRoundRect(r,radius,radius,paint);paint.style=Paint.Style.FILL
+ }
  override fun setAlpha(alpha:Int){paint.alpha=alpha;invalidateSelf()}
  override fun setColorFilter(colorFilter:ColorFilter?){paint.colorFilter=colorFilter;invalidateSelf()}
  @Suppress("DEPRECATION") override fun getOpacity():Int=android.graphics.PixelFormat.TRANSLUCENT
@@ -191,14 +207,31 @@ class MainActivity:Activity(){
  private var chosenCategory:String?=null
  private var exportFormat="pdf"
  private var themeChoice=0
+ private var darkThemeActive=false
+ private var neoLightShadow=0xFFFFFFFF.toInt()
+ private var neoDarkShadow=0xFFB8C1CD.toInt()
+ private var neoPressedFill=0xFFDDE4ED.toInt()
+ private var neoEdge=0xFFB8C1CD.toInt()
  private fun applyTheme(){
   themeChoice=getSharedPreferences("logantech_ui",MODE_PRIVATE).getInt("theme_choice",0)
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val dark=if(themeChoice==0){if(DESIGN_STYLE=="NEUMORPHIC")false else systemDark}else themeChoice!=1
+  val dark=if(themeChoice==0)systemDark else themeChoice!=1
   val themeAccents=intArrayOf(0xFF4D9FFF.toInt(),0xFF4D9FFF.toInt(),0xFF58A6FF.toInt(),0xFF38D9A9.toInt(),0xFFB69CFF.toInt(),0xFFFFC45E.toInt(),0xFFFF82A7.toInt(),0xFF43D6D0.toInt(),0xFFE85D75.toInt(),0xFF6574CD.toInt(),0xFF8BCB88.toInt(),0xFFFF8A5B.toInt(),0xFF9AA4B2.toInt(),0xFF4AB6D8.toInt(),0xFFC27B45.toInt())
   val accent=themeAccents[themeChoice.coerceIn(0,themeAccents.lastIndex)]
-  BG=if(dark)0xFF202630.toInt() else 0xFFE8EDF4.toInt()
-  PANEL=if(dark)0xFF252D38.toInt() else 0xFFE8EDF4.toInt()
+  darkThemeActive=dark
+  if(dark){
+   val hue=FloatArray(3);Color.colorToHSV(accent,hue)
+   BG=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.34f).coerceIn(0.08f,0.24f),0.105f))
+   PANEL=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.42f).coerceIn(0.10f,0.30f),0.155f))
+   neoLightShadow=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.38f).coerceIn(0.08f,0.25f),0.235f))
+   neoDarkShadow=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.48f).coerceIn(0.10f,0.34f),0.045f))
+   neoPressedFill=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.40f).coerceIn(0.09f,0.28f),0.125f))
+   neoEdge=neoDarkShadow
+  }else{
+   BG=0xFFE8EDF4.toInt();PANEL=0xFFE8EDF4.toInt()
+   neoLightShadow=Color.WHITE;neoDarkShadow=0xFFB8C1CD.toInt()
+   neoPressedFill=0xFFDDE4ED.toInt();neoEdge=0xFFB8C1CD.toInt()
+  }
   GOLD=accent
   MUTED=if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt()
   COLORS=intArrayOf(accent,0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())
@@ -207,9 +240,11 @@ class MainActivity:Activity(){
   window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or if(dark)0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
- private fun text(s:String,size:Float=15f,color:Int=if(BG==0xFFE8EDF4.toInt())0xFF172033.toInt() else Color.WHITE):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=if(size>=19f)Typeface.create("sans-serif-medium",Typeface.NORMAL) else Typeface.create("sans-serif",Typeface.NORMAL)}
- private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(radius.toInt()).toFloat();val dark=BG==0xFF202630.toInt();setStroke(dp(1),if(stroke!=0)stroke else if(dark)0xFF263449.toInt() else 0xFFF9FBFF.toInt())}
- private fun neumorphicBackground(radius:Float=22f):android.graphics.drawable.Drawable=if(DESIGN_STYLE=="NEUMORPHIC")NeumorphicSurfaceDrawable(PANEL,dp(radius.toInt()).toFloat(),resources.displayMetrics.density)else rounded(PANEL,radius)
+ private fun text(s:String,size:Float=15f,color:Int=if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=if(size>=19f)Typeface.create("sans-serif-medium",Typeface.NORMAL) else Typeface.create("sans-serif",Typeface.NORMAL)}
+ private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(radius.toInt()).toFloat();setStroke(dp(1),if(stroke!=0)stroke else if(darkThemeActive)neoDarkShadow else 0xFFF9FBFF.toInt())}
+ private fun neoSurface(radius:Float=22f):android.graphics.drawable.Drawable=NeumorphicSurfaceDrawable(PANEL,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoDarkShadow)
+ private fun neoPressed(radius:Float=18f):android.graphics.drawable.Drawable=NeumorphicPressedDrawable(neoPressedFill,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoEdge)
+ private fun neumorphicBackground(radius:Float=22f):android.graphics.drawable.Drawable=if(DESIGN_STYLE=="NEUMORPHIC")neoSurface(radius)else rounded(PANEL,radius)
  private fun animateExpressive(view:View,pressed:Boolean){
   val target=if(pressed)0.965f else 1f
   SpringAnimation(view,DynamicAnimation.SCALE_X,target).apply{spring=SpringForce(target).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()}
@@ -225,8 +260,8 @@ class MainActivity:Activity(){
    false
   }
  }
- private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(BG==0xFFE8EDF4.toInt())0xFF34445A.toInt() else 0xFFE5ECF5.toInt());textSize=14f;isAllCaps=false;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);background=if(DESIGN_STYLE=="NEUMORPHIC")NeumorphicSurfaceDrawable(PANEL,dp(20).toFloat(),resources.displayMetrics.density)else rounded(if(BG==0xFFE8EDF4.toInt())0xFFE8EDF4.toInt() else 0xFF1A2638.toInt(),22f);elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(7).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
- private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(16),dp(18),dp(16));background=if(DESIGN_STYLE=="NEUMORPHIC")NeumorphicSurfaceDrawable(PANEL,dp(24).toFloat(),resources.displayMetrics.density)else rounded(PANEL,24f,if(BG==0xFFE8EDF4.toInt())0xFFF7FAFF.toInt() else 0xFF303B49.toInt());elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(9).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
+ private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(darkThemeActive)0xFFE5ECF5.toInt() else 0xFF34445A.toInt());textSize=14f;isAllCaps=false;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);background=if(DESIGN_STYLE=="NEUMORPHIC")neoSurface(20f)else rounded(if(darkThemeActive)0xFF1A2638.toInt() else 0xFFE8EDF4.toInt(),22f);elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(7).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
+ private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(16),dp(18),dp(16));background=if(DESIGN_STYLE=="NEUMORPHIC")neoSurface(24f)else rounded(PANEL,24f,if(darkThemeActive)neoDarkShadow else 0xFFF7FAFF.toInt());elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(9).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
  private fun dateNow()=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);applyTheme();store=Store(this);store.categories();if(intent.getBooleanExtra("open_about",false))tab=6;scheduleMonthlyBackup();scheduleBillReminders();scheduleVersionChecks();showUpdateNotificationIfAvailable();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),711);window.statusBarColor=BG;window.navigationBarColor=BG;@Suppress("DEPRECATION") window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;show()}
@@ -264,7 +299,7 @@ class MainActivity:Activity(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
   for(index in 0..5){
    val glyph=listOf("▦","◔","◎","▤","◇","▣")[index]
-   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)NeumorphicPressedDrawable(PANEL,dp(16).toFloat(),resources.displayMetrics.density)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)neoPressed(16f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
    item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],9f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true})
    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
@@ -285,7 +320,7 @@ class MainActivity:Activity(){
  private fun aboutPage(c:LinearLayout){
   c.addView(text("ABOUT THIS APP",12f,MUTED))
   val hero=panel().apply{gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=rounded(PANEL,30f,0xFF2C75C7.toInt())}
-  hero.addView(text("LOGANTECH",25f,if(BG==0xFFE8EDF4.toInt())0xFF172033.toInt() else Color.WHITE).apply{gravity=Gravity.CENTER;typeface=Typeface.create("sans-serif-black",Typeface.BOLD)})
+  hero.addView(text("LOGANTECH",25f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()).apply{gravity=Gravity.CENTER;typeface=Typeface.create("sans-serif-black",Typeface.BOLD)})
   hero.addView(text("EXPENSES TRACKER",14f,GOLD).apply{gravity=Gravity.CENTER})
   hero.addView(text("VIBE CODED BY POWER WIZARD LABZ",15f,0xFF72D6A8.toInt()).apply{gravity=Gravity.CENTER;setPadding(dp(4),dp(18),dp(4),dp(8));typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)})
   c.addView(hero)
@@ -314,7 +349,7 @@ class MainActivity:Activity(){
    rowStart+=3
   }
   themePanel.addView(chips)
-  themePanel.addView(text("System default follows your phone's light or dark appearance. The other themes use a dark surface with their own accent colour.",11f,MUTED))
+  themePanel.addView(text("System default follows your phone's light or dark appearance. Each colour theme uses a coordinated tinted Neumorphic surface, highlight and shadow; only Light uses white highlights.",11f,MUTED))
   c.addView(themePanel)
   val updates=getSharedPreferences("logantech_updates",MODE_PRIVATE)
   val updatePanel=panel()
@@ -410,7 +445,7 @@ class MainActivity:Activity(){
   if(prefs.getString("backup_state","")=="retrying")backupStatus.addView(text("Backup will retry automatically. Your data remains on this device.",11f,0xFFFFB86B.toInt()))
   c.addView(backupStatus)
   c.addView(text("Recent transactions",19f,GOLD))
-  val search=EditText(this).apply{hint="Search title, category, account or date";setSingleLine(true);textSize=14f;setTextColor(if(BG==0xFFE8EDF4.toInt())0xFF172033.toInt() else Color.WHITE);setHintTextColor(MUTED);setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(PANEL,14f)}
+  val search=EditText(this).apply{hint="Search title, category, account or date";setSingleLine(true);textSize=14f;setTextColor(if(darkThemeActive)Color.WHITE else 0xFF172033.toInt());setHintTextColor(MUTED);setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(PANEL,14f)}
   c.addView(search)
   val listHost=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   c.addView(listHost)
