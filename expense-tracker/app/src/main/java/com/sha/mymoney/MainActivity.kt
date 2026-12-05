@@ -300,11 +300,11 @@ class MainActivity:Activity(){
   when(STYLE_INDEX){
    0->{SpringAnimation(view,DynamicAnimation.SCALE_X,scale).apply{spring=SpringForce(scale).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()};SpringAnimation(view,DynamicAnimation.SCALE_Y,scale).apply{spring=SpringForce(scale).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()}}
    1->view.animate().apply{cancel();alpha(if(pressed)0.76f else 1f);scaleX(if(pressed)0.985f else 1f);scaleY(if(pressed)0.985f else 1f);duration=190;interpolator=android.view.animation.DecelerateInterpolator();start()}
-   2->view.animate().apply{cancel();rotation(if(pressed)1.5f else 0f);scaleX(if(pressed)0.94f else 1f);scaleY(if(pressed)0.94f else 1f);duration=260;interpolator=android.view.animation.OvershootInterpolator(1.4f);start()}
+   2,6->view.animate().apply{cancel();alpha(if(pressed)0.88f else 1f);translationZ(if(pressed)dp(2).toFloat() else 0f);duration=150;interpolator=android.view.animation.DecelerateInterpolator();start()}
    3->view.animate().apply{cancel();scaleX(if(pressed)0.975f else 1f);scaleY(if(pressed)0.975f else 1f);duration=110;interpolator=android.view.animation.DecelerateInterpolator();start()}
    4->view.animate().apply{cancel();translationY(if(pressed)-dp(3).toFloat() else 0f);scaleX(if(pressed)0.985f else 1f);scaleY(if(pressed)0.985f else 1f);duration=150;start()}
    5->view.animate().apply{cancel();translationX(if(pressed)dp(3).toFloat() else 0f);duration=75;interpolator=android.view.animation.LinearInterpolator();start()}
-   6->view.animate().apply{cancel();scaleX(if(pressed)0.94f else 1f);scaleY(if(pressed)1.045f else 1f);duration=230;interpolator=android.view.animation.OvershootInterpolator(1.6f);start()}
+   
    7->view.animate().apply{cancel();translationY(if(pressed)dp(2).toFloat() else 0f);scaleX(if(pressed)0.99f else 1f);scaleY(if(pressed)0.99f else 1f);duration=100;start()}
    8->view.animate().apply{cancel();translationX(if(pressed)dp(2).toFloat() else 0f);alpha(if(pressed)0.72f else 1f);duration=65;interpolator=android.view.animation.LinearInterpolator();start()}
    else->view.animate().apply{cancel();alpha(if(pressed)0.82f else 1f);scaleX(if(pressed)0.99f else 1f);scaleY(if(pressed)0.99f else 1f);duration=170;interpolator=android.view.animation.DecelerateInterpolator();start()}
@@ -407,8 +407,8 @@ class MainActivity:Activity(){
   root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
   applyConsistentSpacing(content)
   setContentView(root)
-  root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f;root.scaleX=if(STYLE_INDEX==2)0.985f else 1f;root.scaleY=if(STYLE_INDEX==2)0.985f else 1f
-  val entrance=root.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(when(STYLE_INDEX){2,6->280;5,8->90;9->120;else->180}).setInterpolator(when(STYLE_INDEX){2,6->android.view.animation.OvershootInterpolator(1.15f);5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()});entrance.start()
+  root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f
+  val entrance=root.animate().alpha(1f).translationY(0f).setDuration(when(STYLE_INDEX){2,6->220;5,8->90;9->120;else->180}).setInterpolator(when(STYLE_INDEX){5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()});entrance.start()
   root.setOnApplyWindowInsetsListener{view,insets->
    val left=insets.systemWindowInsetLeft;val top=insets.systemWindowInsetTop
    val right=insets.systemWindowInsetRight;val bottom=insets.systemWindowInsetBottom
@@ -912,8 +912,8 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
   val lensR=dp(66).toFloat()*lensProgress
   val offset=dp(78).toFloat()
   val lx=pointerX.coerceIn(lensR+dp(5),width-lensR-dp(5))
-  val preferredY=if(pointerY>cy)pointerY-offset else pointerY+offset
-  val ly=preferredY.coerceIn(lensR+dp(5),height-lensR-dp(5))
+  // Keep the lens above the finger. Near the top edge it clips instead of flipping below.
+  val ly=pointerY-offset
   val save=canvas.save()
   paint.style=Paint.Style.FILL;paint.color=Color.argb(225,Color.red(PANEL),Color.green(PANEL),Color.blue(PANEL))
   paint.setShadowLayer(dp(12).toFloat(),0f,dp(4).toFloat(),0x99000000.toInt())
