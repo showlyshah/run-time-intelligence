@@ -39,7 +39,7 @@ import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 
 private var STYLE_INDEX = 3
-private val STYLE_NAMES = listOf("Material You","Glassmorphism","Liquid Glass","Neumorphism","Bento Grid","Neo-Brutalism","Claymorphism","Modern Skeuomorphism","Cyberpunk / Neon HUD","Swiss Minimalist")
+private val STYLE_NAMES = listOf("Material You","Glassmorphism","Liquid Glass","Neumorphism","Bento Grid","Neo-Brutalism","Claymorphism","Modern Skeuomorphism","Cyberpunk / Neon HUD","Swiss Minimalist","Experimental · Power Wizard","OriginOS","Samsung One UI")
 private val PALETTE_NAMES = listOf("System default","Light","Ocean blue","Emerald","Violet","Amber","Rose","Teal","Crimson","Indigo","Mint","Sunset","Graphite","Arctic","Copper")
 private val PALETTE_BASES = intArrayOf(0xFF4D9FFF.toInt(),0xFF4D9FFF.toInt(),0xFF2878D0.toInt(),0xFF168A67.toInt(),0xFF7954C8.toInt(),0xFFD99A19.toInt(),0xFFD85E91.toInt(),0xFF159E9A.toInt(),0xFFC84250.toInt(),0xFF5364C9.toInt(),0xFF63A94F.toInt(),0xFFE47742.toInt(),0xFF7B8794.toInt(),0xFF2798C5.toInt(),0xFFAD6738.toInt())
 private var BG = 0xFF080E1B.toInt()
@@ -226,13 +226,13 @@ class MainActivity:Activity(){
   paletteChoice=uiPrefs.getInt("theme_choice",0).coerceIn(0,PALETTE_NAMES.lastIndex)
   STYLE_INDEX=styleChoice
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val dark=when(styleChoice){0,3->systemDark;1,2,7,8->true;else->false}
+  val dark=when(styleChoice){0,3,12->systemDark;1,2,7,8,10->true;else->false}
   darkThemeActive=dark
-  val accents=intArrayOf(0xFF6750A4.toInt(),0xFF8DD9FF.toInt(),0xFF6DEBFF.toInt(),0xFF4D9FFF.toInt(),0xFF23866A.toInt(),0xFFFF4D4D.toInt(),0xFFE98AB8.toInt(),0xFFE5B86B.toInt(),0xFF00F5FF.toInt(),0xFF171717.toInt())
-  val backgrounds=intArrayOf(if(dark)0xFF14121B.toInt() else 0xFFF5F2FA.toInt(),0xFF0B1424.toInt(),0xFF061525.toInt(),if(dark)0xFF080E1B.toInt() else 0xFFE8EDF4.toInt(),0xFFF0F2F5.toInt(),0xFFFFF3CF.toInt(),0xFFF2EAF7.toInt(),0xFF252B33.toInt(),0xFF05050B.toInt(),0xFFFAFAF8.toInt())
-  val panels=intArrayOf(if(dark)0xFF24212D.toInt() else Color.WHITE,0xAA263B55.toInt(),0xCC174064.toInt(),if(dark)0xFF111D31.toInt() else 0xFFE8EDF4.toInt(),Color.WHITE,0xFFFFD84D.toInt(),0xFFFFF9FD.toInt(),0xFF414B56.toInt(),0xFF101020.toInt(),Color.WHITE)
-  val foregrounds=intArrayOf(if(dark)Color.WHITE else 0xFF211D29.toInt(),Color.WHITE,Color.WHITE,if(dark)Color.WHITE else 0xFF172033.toInt(),0xFF20252B.toInt(),0xFF171717.toInt(),0xFF49364F.toInt(),0xFFF4F1E9.toInt(),0xFFE8FDFF.toInt(),0xFF111111.toInt())
-  val mutedColors=intArrayOf(if(dark)0xFFBDB5CC.toInt() else 0xFF625B71.toInt(),0xFFB6CBE0.toInt(),0xFF9CCDE4.toInt(),if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt(),0xFF68717B.toInt(),0xFF393939.toInt(),0xFF8D748F.toInt(),0xFFBBC2C9.toInt(),0xFF77C9D2.toInt(),0xFF666666.toInt())
+  val accents=intArrayOf(0xFF6750A4.toInt(),0xFF8DD9FF.toInt(),0xFF6DEBFF.toInt(),0xFF4D9FFF.toInt(),0xFF23866A.toInt(),0xFFFF4D4D.toInt(),0xFFE98AB8.toInt(),0xFFE5B86B.toInt(),0xFF00F5FF.toInt(),0xFF171717.toInt(),0xFF8B5CF6.toInt(),0xFF4E9D83.toInt(),0xFF2563EB.toInt())
+  val backgrounds=intArrayOf(if(dark)0xFF14121B.toInt() else 0xFFF5F2FA.toInt(),0xFF0B1424.toInt(),0xFF061525.toInt(),if(dark)0xFF080E1B.toInt() else 0xFFE8EDF4.toInt(),0xFFF0F2F5.toInt(),0xFFFFF3CF.toInt(),0xFFF2EAF7.toInt(),0xFF252B33.toInt(),0xFF05050B.toInt(),0xFFFAFAF8.toInt(),0xFF090817.toInt(),0xFF101D2A.toInt(),if(dark)0xFF101114.toInt() else 0xFFF4F6FA.toInt())
+  val panels=intArrayOf(if(dark)0xFF24212D.toInt() else Color.WHITE,0xAA263B55.toInt(),0xCC174064.toInt(),if(dark)0xFF111D31.toInt() else 0xFFE8EDF4.toInt(),Color.WHITE,0xFFFFD84D.toInt(),0xFFFFF9FD.toInt(),0xFF414B56.toInt(),0xFF101020.toInt(),Color.WHITE,0xDD211A3B.toInt(),0xD92A4B47.toInt(),if(dark)0xFF20242C.toInt() else Color.WHITE)
+  val foregrounds=intArrayOf(if(dark)Color.WHITE else 0xFF211D29.toInt(),Color.WHITE,Color.WHITE,if(dark)Color.WHITE else 0xFF172033.toInt(),0xFF20252B.toInt(),0xFF171717.toInt(),0xFF49364F.toInt(),0xFFF4F1E9.toInt(),0xFFE8FDFF.toInt(),0xFF111111.toInt(),0xFFF5F1FF.toInt(),0xFFF0FFF9.toInt(),if(dark)Color.WHITE else 0xFF20242C.toInt())
+  val mutedColors=intArrayOf(if(dark)0xFFBDB5CC.toInt() else 0xFF625B71.toInt(),0xFFB6CBE0.toInt(),0xFF9CCDE4.toInt(),if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt(),0xFF68717B.toInt(),0xFF393939.toInt(),0xFF8D748F.toInt(),0xFFBBC2C9.toInt(),0xFF77C9D2.toInt(),0xFF666666.toInt(),0xFFC7B8F5.toInt(),0xFFA9CFC1.toInt(),if(dark)0xFFB8C0CC.toInt() else 0xFF667085.toInt())
   BG=backgrounds[styleChoice];PANEL=panels[styleChoice];GOLD=accents[styleChoice];TEXT_PRIMARY=foregrounds[styleChoice];MUTED=mutedColors[styleChoice]
   val base=PALETTE_BASES[paletteChoice]
   fun harmony(offset:Float,saturation:Float=0.72f,value:Float=0.92f):Int{
@@ -249,7 +249,7 @@ class MainActivity:Activity(){
   }
   BG=tint(BG,0.035f);PANEL=tint(PANEL,0.065f);BORDER=tint(BORDER,0.20f)
   ACCENT_TEXT=if(Color.luminance(GOLD)>0.62f)0xFF171717.toInt() else Color.WHITE
-  BORDER=when(styleChoice){5->Color.BLACK;8->0xFF00AFC2.toInt();9->0xFFE2E2E0.toInt();7->0xFF697784.toInt();else->if(dark)0xFF35465B.toInt() else 0xFFE0E3E8.toInt()}
+  BORDER=when(styleChoice){5->Color.BLACK;8->0xFF00AFC2.toInt();9->0xFFE2E2E0.toInt();7->0xFF697784.toInt();10->0xFF8B5CF6.toInt();11->0xFF6EA995.toInt();12->if(dark)0xFF3B414C.toInt() else 0xFFE1E5EC.toInt();else->if(dark)0xFF35465B.toInt() else 0xFFE0E3E8.toInt()}
   neoLightShadow=if(styleChoice==3&&!dark)Color.WHITE else 0xFF33445A.toInt()
   neoDarkShadow=if(styleChoice==3&&dark)0xFF030711.toInt() else if(styleChoice==3)0xFFB8C1CD.toInt() else BORDER
   neoPressedFill=if(styleChoice==3&&dark)0xFF0C1728.toInt() else if(styleChoice==3)0xFFDDE4ED.toInt() else PANEL
@@ -261,18 +261,18 @@ class MainActivity:Activity(){
   window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or if(dark)0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
- private fun text(s:String,size:Float=15f,color:Int=TEXT_PRIMARY):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=when(STYLE_INDEX){5->Typeface.create("sans-serif-black",Typeface.BOLD);7->Typeface.create("serif",Typeface.NORMAL);8->Typeface.create("monospace",Typeface.NORMAL);9->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);else->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL)}}
+ private fun text(s:String,size:Float=15f,color:Int=TEXT_PRIMARY):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=when(STYLE_INDEX){5->Typeface.create("sans-serif-black",Typeface.BOLD);7->Typeface.create("serif",Typeface.NORMAL);8->Typeface.create("monospace",Typeface.NORMAL);9->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);10->Typeface.create("sans-serif-rounded",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);11->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);12->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);else->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL)}}
  private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(if(STYLE_INDEX==5)0 else if(STYLE_INDEX==9)2 else radius.toInt()).toFloat();setStroke(dp(if(STYLE_INDEX==5)2 else 1),if(stroke!=0)stroke else BORDER)}
  private fun selectionDrawable(accent:Int,radius:Float):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(Color.argb(26,Color.red(accent),Color.green(accent),Color.blue(accent)));cornerRadius=dp(radius.toInt()).toFloat();setStroke(dp(2),Color.argb(220,Color.red(accent),Color.green(accent),Color.blue(accent)))}
  private fun navGlyph(index:Int):String{
-  val sets=listOf(listOf("▦","◔","◎","▤","◇","▣"),listOf("◫","◌","◉","▱","◇","▤"),listOf("◈","◉","✧","⌁","◌","◍"),listOf("◉","◍","◎","◌","◇","▣"),listOf("▦","▤","▥","▧","▨","▩"),listOf("■","◆","▲","●","✚","⬟"),listOf("⬟","●","✿","▰","⬢","✦"),listOf("▣","◉","▤","▥","▧","▦"),listOf("⌬","◉","⌖","▤","⟐","▣"),listOf("□","○","△","≡","◇","—"))
-  return sets[STYLE_INDEX.coerceIn(0,9)][index.coerceIn(0,5)]
+  val sets=listOf(listOf("▦","◔","◎","▤","◇","▣"),listOf("◫","◌","◉","▱","◇","▤"),listOf("◈","◉","✧","⌁","◌","◍"),listOf("◉","◍","◎","◌","◇","▣"),listOf("▦","▤","▥","▧","▨","▩"),listOf("■","◆","▲","●","✚","⬟"),listOf("⬟","●","✿","▰","⬢","✦"),listOf("▣","◉","▤","▥","▧","▦"),listOf("⌬","◉","⌖","▤","⟐","▣"),listOf("□","○","△","≡","◇","—"),listOf("✦","◈","⌘","◉","✧","⬡"),listOf("◉","▦","◌","◈","☼","▤"),listOf("▣","◉","▥","▤","◇","☰"))
+  return sets[STYLE_INDEX.coerceIn(0,12)][index.coerceIn(0,5)]
  }
  private fun neoSurface(radius:Float=22f):android.graphics.drawable.Drawable=NeumorphicSurfaceDrawable(PANEL,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoDarkShadow)
  private fun neoPressed(radius:Float=18f):android.graphics.drawable.Drawable=NeumorphicPressedDrawable(neoPressedFill,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoEdge)
  private fun neumorphicBackground(radius:Float=22f):android.graphics.drawable.Drawable=if(STYLE_INDEX==3)neoSurface(radius)else rounded(PANEL,radius)
  private fun surfaceDrawable(radius:Float):android.graphics.drawable.Drawable{
-  val r=dp(when(STYLE_INDEX){5->0;9->2;6->30;else->radius.toInt()}).toFloat()
+  val r=dp(when(STYLE_INDEX){5->0;9->2;6,11->30;10->26;12->24;else->radius.toInt()}).toFloat()
   return when(STYLE_INDEX){
    3->neoSurface(radius)
    1->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xCC314B69.toInt(),0xAA172B45.toInt())).apply{cornerRadius=r;setStroke(dp(1),0x88D9F1FF.toInt())}
@@ -281,10 +281,13 @@ class MainActivity:Activity(){
    6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFFEFF.toInt(),0xFFF3DDF2.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE4CBE8.toInt())}   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF596674.toInt(),0xFF303943.toInt(),0xFF4B5662.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF788794.toInt())}
    8->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),GOLD)}
    9->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),0xFFE4E4E0.toInt())}
+   10->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xDD30245A.toInt(),0xCC17142D.toInt(),0xEE111020.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xAAAC8BFF.toInt())}
+   11->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xDD315F58.toInt(),0xCC1D3938.toInt(),0xDD152C31.toInt())).apply{cornerRadius=r;setStroke(dp(1),0x887DE0C0.toInt())}
+   12->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),BORDER)}
    else->rounded(PANEL,radius,BORDER)
   } }
  private fun actionDrawable(radius:Float):android.graphics.drawable.Drawable{
-  val r=dp(when(STYLE_INDEX){5->0;9->2;6->26;else->radius.toInt()}).toFloat()
+  val r=dp(when(STYLE_INDEX){5->0;9->2;6,11->26;10->22;12->22;else->radius.toInt()}).toFloat()
   return when(STYLE_INDEX){
    3->neoSurface(radius)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(GOLD);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
@@ -292,6 +295,9 @@ class MainActivity:Activity(){
    2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFB6F7FF.toInt(),GOLD,0xFF24658B.toInt())).apply{cornerRadius=r;setStroke(dp(1),Color.WHITE)}
    7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF798895.toInt(),0xFF414C57.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF9AA7B1.toInt())}
    6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFE4F2.toInt(),0xFFECCCF0.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE0C1E5.toInt())}
+   10->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFB99BFF.toInt(),GOLD,0xFF34245F.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFD9C8FF.toInt())}
+   11->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFF8DDCC0.toInt(),GOLD,0xFF28665B.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFC1F3DF.toInt())}
+   12->rounded(GOLD,radius,BORDER)
    else->rounded(if(STYLE_INDEX==1)0xAA3B5876.toInt() else GOLD,radius,BORDER)
   }
  }
@@ -307,6 +313,9 @@ class MainActivity:Activity(){
    
    7->view.animate().apply{cancel();translationY(if(pressed)dp(2).toFloat() else 0f);scaleX(if(pressed)0.99f else 1f);scaleY(if(pressed)0.99f else 1f);duration=100;start()}
    8->view.animate().apply{cancel();translationX(if(pressed)dp(2).toFloat() else 0f);alpha(if(pressed)0.72f else 1f);duration=65;interpolator=android.view.animation.LinearInterpolator();start()}
+   10->view.animate().apply{cancel();alpha(if(pressed)0.82f else 1f);translationZ(if(pressed)dp(5).toFloat() else 0f);duration=180;interpolator=android.view.animation.OvershootInterpolator(0.7f);start()}
+   11->view.animate().apply{cancel();alpha(if(pressed)0.88f else 1f);translationY(if(pressed)dp(2).toFloat() else 0f);duration=170;interpolator=android.view.animation.DecelerateInterpolator();start()}
+   12->view.animate().apply{cancel();alpha(if(pressed)0.86f else 1f);translationZ(if(pressed)dp(2).toFloat() else 0f);duration=130;interpolator=android.view.animation.DecelerateInterpolator();start()}
    else->view.animate().apply{cancel();alpha(if(pressed)0.82f else 1f);scaleX(if(pressed)0.99f else 1f);scaleY(if(pressed)0.99f else 1f);duration=170;interpolator=android.view.animation.DecelerateInterpolator();start()}
   }
  }
@@ -321,9 +330,9 @@ class MainActivity:Activity(){
   }
  }
  private fun inputField():EditText=EditText(this).apply{
-  val style=STYLE_INDEX.coerceIn(0,9)
+  val style=STYLE_INDEX.coerceIn(0,12)
   setHintTextColor(MUTED)
-  setTextColor(if(style==5||style==8)Color.WHITE else TEXT_PRIMARY)
+  setTextColor(if(style==5||style==8||style==10||style==11)Color.WHITE else if(style==2)0xFF08283A.toInt() else TEXT_PRIMARY)
   textSize=14f
   typeface=Typeface.create(if(style==8)"monospace" else "sans-serif",if(style==5)Typeface.BOLD else Typeface.NORMAL)
   setPadding(dp(14),dp(11),dp(14),dp(11))
@@ -334,13 +343,16 @@ class MainActivity:Activity(){
   background=when(style){
    0->rounded(PANEL,14f)
    1->rounded(0xAA1B344A.toInt(),18f)
-   2->rounded(0xCCB8E7F4.toInt(),20f)
+   2->rounded(Color.argb(225,Color.red(GOLD)*3/5+Color.red(BG)*2/5,Color.green(GOLD)*3/5+Color.green(BG)*2/5,Color.blue(GOLD)*3/5+Color.blue(BG)*2/5),20f,0xAAFFFFFF.toInt())
    3->surfaceDrawable(16f)
    4->rounded(PANEL,12f)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF101010.toInt());setCornerRadius(0f);setStroke(dp(3),GOLD)}
    6->rounded(0xFFE8E2F2.toInt(),22f)
    7->surfaceDrawable(10f)
    8->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF06121B.toInt());setCornerRadius(dp(5).toFloat());setStroke(dp(2),0xFF00F5FF.toInt())}
+   10->rounded(0xDD241C40.toInt(),18f,0xAAAC8BFF.toInt())
+   11->rounded(0xDD21443D.toInt(),20f,0x887DE0C0.toInt())
+   12->rounded(PANEL,16f,BORDER)
    else->android.graphics.drawable.GradientDrawable().apply{setColor(if(BG==Color.WHITE)Color.WHITE else PANEL);setCornerRadius(dp(2).toFloat());setStroke(dp(1),BORDER)}
   }
   if(style==3||style==6||style==7)elevation=dp(if(style==6)4 else 2).toFloat() else elevation=0f
@@ -389,8 +401,8 @@ class MainActivity:Activity(){
   val head=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL}
   head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
-  val body=ScrollView(this).apply{clipToPadding=false;isFillViewport=false}
-  val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+  val body=ScrollView(this).apply{clipToPadding=false;clipChildren=false;isFillViewport=false}
+  val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
   val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=if(STYLE_INDEX==3)0f else dp(5).toFloat();if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
@@ -434,7 +446,7 @@ class MainActivity:Activity(){
   c.addView(text("VISUAL STYLE",12f,MUTED))
   val themePanel=panel()
   themePanel.addView(text("Choose your interface",19f,GOLD))
-  themePanel.addView(text("Ten independent visual systems. Your transactions, calculations and app features stay exactly the same when you switch.",12f,MUTED))
+  themePanel.addView(text("Thirteen independent visual systems. Your transactions, calculations and app features stay exactly the same when you switch.",12f,MUTED))
   val chips=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   for(i in STYLE_NAMES.indices step 2){
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
@@ -668,7 +680,7 @@ class MainActivity:Activity(){
    Toast.makeText(this,"Payment recorded as an expense",Toast.LENGTH_LONG).show();show()
   }catch(e:Exception){Toast.makeText(this,"Could not record payment: "+e.message,Toast.LENGTH_LONG).show()}
  }
- private fun analysis(c:LinearLayout){c.addView(text("📊  Spending insights",22f,GOLD));val r=LinearLayout(this);listOf("Day","Week","Month","Year").forEach{val b=button(it){period=it;show()};b.textSize=11f;r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)})};c.addView(r);val data=filtered().filter{it.kind=="Expense"};val total=data.sumOf{it.amount};val summary=panel();summary.addView(text("TOTAL SPENDING",11f,MUTED));summary.addView(text(money(total),29f,GOLD));summary.addView(text(period+" overview  •  "+data.size+" transactions",12f,MUTED));c.addView(summary);val grouped=data.groupBy{it.category}.mapValues{e->e.value.sumOf{it.amount}}.toList().sortedByDescending{it.second};if(grouped.isEmpty())c.addView(text("🌱  No expenses in this period yet. Add a transaction to see your chart."))else{val chart=PieView(this,grouped.toMap()){selected->val txs=data.filter{it.category==selected};AlertDialog.Builder(this).setTitle(categoryIcon(selected)+"  "+selected).setItems(txs.map{it.date+"  "+it.title+"  "+money(it.amount)}.toTypedArray(),null).setPositiveButton("Close",null).show()};c.addView(chart,LinearLayout.LayoutParams(-1,dp(260)));c.addView(text("CATEGORY BREAKDOWN",12f,MUTED));grouped.forEachIndexed{i,e->val p=panel();p.orientation=LinearLayout.HORIZONTAL;p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(e.first),23f));val details=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};details.addView(text(e.first,15f,COLORS[i%COLORS.size]));details.addView(text(((e.second/total)*100).toInt().toString()+"% of spending",11f,MUTED));p.addView(details,LinearLayout.LayoutParams(0,-2,1f));p.addView(text(money(e.second),14f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()));p.setOnClickListener{chart.performClick()};c.addView(p)}}}
+ private fun analysis(c:LinearLayout){c.addView(text("📊  Spending insights",22f,GOLD));val r=LinearLayout(this);listOf("Day","Week","Month","Year").forEach{val b=button(it){period=it;show()};b.textSize=11f;r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)})};c.addView(r);val data=filtered().filter{it.kind=="Expense"};val total=data.sumOf{it.amount};val summary=panel();summary.addView(text("TOTAL SPENDING",11f,MUTED));summary.addView(text(money(total),29f,GOLD));summary.addView(text(period+" overview  •  "+data.size+" transactions",12f,MUTED));c.addView(summary);val grouped=data.groupBy{it.category}.mapValues{e->e.value.sumOf{it.amount}}.toList().sortedByDescending{it.second};if(grouped.isEmpty())c.addView(text("🌱  No expenses in this period yet. Add a transaction to see your chart."))else{val chart=PieView(this,grouped.toMap()){selected->val txs=data.filter{it.category==selected};AlertDialog.Builder(this).setTitle(categoryIcon(selected)+"  "+selected).setItems(txs.map{it.date+"  "+it.title+"  "+money(it.amount)}.toTypedArray(),null).setPositiveButton("Close",null).show()};c.addView(chart,LinearLayout.LayoutParams(-1,dp(404)).apply{topMargin=-dp(144)}.also{chart.elevation=dp(80).toFloat();chart.translationZ=dp(8).toFloat()});c.addView(text("CATEGORY BREAKDOWN",12f,MUTED));grouped.forEachIndexed{i,e->val p=panel();p.orientation=LinearLayout.HORIZONTAL;p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(e.first),23f));val details=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};details.addView(text(e.first,15f,COLORS[i%COLORS.size]));details.addView(text(((e.second/total)*100).toInt().toString()+"% of spending",11f,MUTED));p.addView(details,LinearLayout.LayoutParams(0,-2,1f));p.addView(text(money(e.second),14f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()));p.setOnClickListener{chart.performClick()};c.addView(p)}}}
  private fun budgetsPage(c:LinearLayout){c.addView(text("Budgets",22f,GOLD));c.addView(button("+ Set / update budget"){budgetDialog(null)});val list=store.all();val categoryIndexes=store.categories().withIndex().associate{it.value to it.index};store.budgets().forEach{b->val spent=list.filter{it.kind=="Expense"&&it.category==b.category&&inBudgetPeriod(it.date,b.period)}.sumOf{it.amount};val pct=if(b.amount>0)(spent/b.amount*100).toInt() else 0;val p=panel();p.addView(text(categoryIcon(b.category)+"  "+b.category+" • "+b.period,17f,COLORS[(categoryIndexes[b.category]?:0)%COLORS.size]));p.addView(text(money(spent)+" spent of "+money(b.amount),14f));val bar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{max=100;progress=pct.coerceIn(0,100);progressTintList=android.content.res.ColorStateList.valueOf(if(pct>=100)0xFFE58B7D.toInt() else if(pct>=80)0xFFFFB86B.toInt() else GOLD)};p.addView(bar,LinearLayout.LayoutParams(-1,dp(12)));p.addView(text(if(pct>=100)"⚠ Budget exceeded" else if(pct>=80)"⚠ $pct% used • getting close" else "$pct% used",12f,if(pct>=100)0xFFE58B7D.toInt() else MUTED));p.setOnClickListener{budgetDialog(b)};p.setOnLongClickListener{AlertDialog.Builder(this).setMessage("Delete this budget?").setPositiveButton("Delete"){_,_->store.deleteBudget(b.id);show()}.setNegativeButton("Cancel",null).show();true};c.addView(p)};if(store.budgets().isEmpty())c.addView(text("Create a category budget and track spending against it."))}
  private fun inBudgetPeriod(date:String,p:String):Boolean=matchesPeriod(date,p)
  private fun budgetDialog(old:Budget?){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val cats=store.categories().filter{it!="Salary"}.ifEmpty{listOf("Other")};val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))};val amount=inputField().apply{hint="Budget amount";inputType=8194;setText(old?.amount?.toString()?:"")};val period=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Month","Week","Year"));setSelection(listOf("Month","Week","Year").indexOf(old?.period?: "Month"))};box.addView(cat);box.addView(amount);box.addView(period);AlertDialog.Builder(this).setTitle("Category budget").setView(box).setPositiveButton("Save"){_,_->val v=amount.text.toString().toDoubleOrNull();if(v!=null&&v>0){store.saveBudget(old?.id?:0L,cat.selectedItem.toString(),v,period.selectedItem.toString());show()}else Toast.makeText(this,"Enter a valid budget",Toast.LENGTH_SHORT).show()}.setNegativeButton("Cancel",null).show()}
@@ -836,10 +848,10 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
  private fun total()=entries().sumOf{it.value}
  private fun categoryAt(x:Float,y:Float):Int{
   val list=entries();if(list.isEmpty()||total()<=0.0)return -1
-  val cx=width/2f;val cy=height/2f
+  val cx=width/2f;val cy=height/2f+dp(72).toFloat()
   val dx=x-cx;val dy=y-cy
   val distance=kotlin.math.sqrt(dx*dx+dy*dy)
-  val maxR=minOf(width,height)*0.49f
+  val maxR=minOf(width,dp(260))*0.49f
   if(distance>maxR)return -1
   var angle=Math.toDegrees(kotlin.math.atan2(dy.toDouble(),dx.toDouble())).toFloat()+90f
   if(angle<0)angle+=360f
@@ -874,8 +886,8 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
   super.onDraw(canvas)
   val list=entries();val sum=total()
   if(list.isEmpty()||sum<=0.0||width<=0||height<=0)return
-  val cx=width/2f;val cy=height/2f
-  val radius=minOf(width,height)*0.47f;val ringOuter=radius;val ringInner=radius*0.76f
+  val cx=width/2f;val cy=height/2f+dp(72).toFloat()
+  val radius=minOf(width,dp(260))*0.47f;val ringOuter=radius;val ringInner=radius*0.76f
   val colors=COLORS
   var angle=-90f
   list.forEachIndexed{index,entry->
@@ -913,7 +925,7 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
   val offset=dp(78).toFloat()
   val lx=pointerX.coerceIn(lensR+dp(5),width-lensR-dp(5))
   // Keep the lens above the finger. Near the top edge it clips instead of flipping below.
-  val ly=pointerY-offset
+  val ly=(pointerY-offset).coerceIn(lensR+dp(4),height-lensR-dp(4))
   val save=canvas.save()
   paint.style=Paint.Style.FILL;paint.color=Color.argb(225,Color.red(PANEL),Color.green(PANEL),Color.blue(PANEL))
   paint.setShadowLayer(dp(12).toFloat(),0f,dp(4).toFloat(),0x99000000.toInt())
