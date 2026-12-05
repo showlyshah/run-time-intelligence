@@ -277,8 +277,7 @@ class MainActivity:Activity(){
    1->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xCC314B69.toInt(),0xAA172B45.toInt())).apply{cornerRadius=r;setStroke(dp(1),0x88D9F1FF.toInt())}
    2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xEE28709A.toInt(),0xCC102C4C.toInt(),0xEE10243A.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xAA9DF4FF.toInt())}
    5->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
-   6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFFEFF.toInt(),0xFFF3DDF2.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE4CBE8.toInt())}
-   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF596674.toInt(),0xFF303943.toInt(),0xFF4B5662.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF788794.toInt())}
+   6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFFEFF.toInt(),0xFFF3DDF2.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE4CBE8.toInt())}   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF596674.toInt(),0xFF303943.toInt(),0xFF4B5662.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF788794.toInt())}
    8->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),GOLD)}
    9->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),0xFFE4E4E0.toInt())}
    else->rounded(PANEL,radius,BORDER)
@@ -299,15 +298,15 @@ class MainActivity:Activity(){
   val scale=if(pressed)0.965f else 1f
   when(STYLE_INDEX){
    0->{SpringAnimation(view,DynamicAnimation.SCALE_X,scale).apply{spring=SpringForce(scale).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()};SpringAnimation(view,DynamicAnimation.SCALE_Y,scale).apply{spring=SpringForce(scale).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()}}
-   1->view.animate().cancel().alpha(if(pressed)0.76f else 1f).scaleX(if(pressed)0.985f else 1f).scaleY(if(pressed)0.985f else 1f).setDuration(190).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-   2->view.animate().cancel().rotation(if(pressed)1.5f else 0f).scaleX(if(pressed)0.94f else 1f).scaleY(if(pressed)0.94f else 1f).setDuration(260).setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
-   3->view.animate().cancel().scaleX(if(pressed)0.975f else 1f).scaleY(if(pressed)0.975f else 1f).setDuration(110).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-   4->view.animate().cancel().translationY(if(pressed)-dp(3).toFloat() else 0f).scaleX(if(pressed)0.985f else 1f).scaleY(if(pressed)0.985f else 1f).setDuration(150).start()
-   5->view.animate().cancel().translationX(if(pressed)dp(3).toFloat() else 0f).setDuration(75).setInterpolator(android.view.animation.LinearInterpolator()).start()
-   6->view.animate().cancel().scaleX(if(pressed)0.94f else 1f).scaleY(if(pressed)1.045f else 1f).setDuration(230).setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
-   7->view.animate().cancel().translationY(if(pressed)dp(2).toFloat() else 0f).scaleX(if(pressed)0.99f else 1f).scaleY(if(pressed)0.99f else 1f).setDuration(100).start()
-   8->view.animate().cancel().translationX(if(pressed)dp(2).toFloat() else 0f).alpha(if(pressed)0.72f else 1f).setDuration(65).setInterpolator(android.view.animation.LinearInterpolator()).start()
-   else->view.animate().cancel().alpha(if(pressed)0.82f else 1f).scaleX(if(pressed)0.99f else 1f).scaleY(if(pressed)0.99f else 1f).setDuration(170).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+   1->view.animate().apply{cancel();alpha(if(pressed)0.76f else 1f);scaleX(if(pressed)0.985f else 1f);scaleY(if(pressed)0.985f else 1f);duration=190;interpolator=android.view.animation.DecelerateInterpolator();start()}
+   2->view.animate().apply{cancel();rotation(if(pressed)1.5f else 0f);scaleX(if(pressed)0.94f else 1f);scaleY(if(pressed)0.94f else 1f);duration=260;interpolator=android.view.animation.OvershootInterpolator(1.4f);start()}
+   3->view.animate().apply{cancel();scaleX(if(pressed)0.975f else 1f);scaleY(if(pressed)0.975f else 1f);duration=110;interpolator=android.view.animation.DecelerateInterpolator();start()}
+   4->view.animate().apply{cancel();translationY(if(pressed)-dp(3).toFloat() else 0f);scaleX(if(pressed)0.985f else 1f);scaleY(if(pressed)0.985f else 1f);duration=150;start()}
+   5->view.animate().apply{cancel();translationX(if(pressed)dp(3).toFloat() else 0f);duration=75;interpolator=android.view.animation.LinearInterpolator();start()}
+   6->view.animate().apply{cancel();scaleX(if(pressed)0.94f else 1f);scaleY(if(pressed)1.045f else 1f);duration=230;interpolator=android.view.animation.OvershootInterpolator(1.6f);start()}
+   7->view.animate().apply{cancel();translationY(if(pressed)dp(2).toFloat() else 0f);scaleX(if(pressed)0.99f else 1f);scaleY(if(pressed)0.99f else 1f);duration=100;start()}
+   8->view.animate().apply{cancel();translationX(if(pressed)dp(2).toFloat() else 0f);alpha(if(pressed)0.72f else 1f);duration=65;interpolator=android.view.animation.LinearInterpolator();start()}
+   else->view.animate().apply{cancel();alpha(if(pressed)0.82f else 1f);scaleX(if(pressed)0.99f else 1f);scaleY(if(pressed)0.99f else 1f);duration=170;interpolator=android.view.animation.DecelerateInterpolator();start()}
   }
  }
  private fun expressiveTouch(view:View){
@@ -557,8 +556,7 @@ class MainActivity:Activity(){
   val title=EditText(this).apply{hint="Description";setText(old?.title?:"")}
   val amount=EditText(this).apply{hint="Amount";inputType=8194;setText(if(old==null)"" else old.amount.toString())}
   val kind=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Expense","Income"));setSelection(if((old?.kind?:defaultKind)=="Income")1 else 0)}
-  val cats=store.categories().ifEmpty{listOf("Other")}
-  val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))}
+  val cats=store.categories().ifEmpty{listOf("Other")}  val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))}
   val accs=store.accounts().map{it.name}.ifEmpty{listOf("Cash")}
   val account=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,accs);setSelection(accs.indexOf(old?.account).coerceAtLeast(0))}
   val date=EditText(this).apply{hint="Date (YYYY-MM-DD)";setText(old?.date?:dateNow())}
@@ -571,7 +569,7 @@ class MainActivity:Activity(){
 
  private fun billsPage(c:LinearLayout){
   val bills=store.bills()
-  val categoryIndexes=store.categories().withIndex().associate{it.value to it.index}  val today=LocalDate.now()
+  val categoryIndexes=store.categories().withIndex().associate{it.value to it.index};val today=LocalDate.now()
   val dated=bills.mapNotNull{b->try{b to ChronoUnit.DAYS.between(today,LocalDate.parse(b.dueDate))}catch(_:Exception){null}}
   val overdue=dated.count{it.second<0}
   val dueSoon=dated.count{it.second in 0L..7L}
@@ -798,12 +796,12 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
   val stroke=dp(when(style){0->34;1->38;2->40;3->32;4->0;5->0;6->44;7->34;8->24;else->14}).toFloat()
   var start=-90f
   values.entries.forEachIndexed{i,e->
-   val sweep=(e.value/total*360f).coerceAtLeast(0.5f);val gap=when(style){0->2.5f;1->1.8f;2->1f;3->2f;4,5->0f;6->1f;7->2f;8->2.5f;else->1.2f}
+   val sweep=(e.value/total*360.0).toFloat().coerceAtLeast(0.5f);val gap=when(style){0->2.5f;1->1.8f;2->1f;3->2f;4,5->0f;6->1f;7->2f;8->2.5f;else->1.2f}
    paint.color=COLORS[i%COLORS.size];paint.style=if(style==4||style==5)Paint.Style.FILL else Paint.Style.STROKE
    paint.strokeWidth=stroke;paint.strokeCap=when(style){1,2,6->Paint.Cap.ROUND;else->Paint.Cap.BUTT}
    if(style==1||style==2||style==6||style==8){paint.setShadowLayer(dp(if(style==8)12 else 7).toFloat(),0f,0f,Color.argb(if(style==8)210 else 100,Color.red(paint.color),Color.green(paint.color),Color.blue(paint.color)))}
    if(style==3){paint.setShadowLayer(dp(5).toFloat(),dp(2).toFloat(),dp(2).toFloat(),0x66000000)}
-   if(style==7){paint.color=Color.argb(110,255,255,255);paint.strokeWidth=stroke+dp(5);canvas.drawArc(chartRect,start+gap,start+sweep-gap,false,paint);paint.color=COLORS[i%COLORS.size];paint.strokeWidth=stroke}
+   if(style==7){paint.color=Color.argb(110,255,255,255);paint.strokeWidth=stroke+dp(5).toFloat();canvas.drawArc(chartRect,start+gap,start+sweep-gap,false,paint);paint.color=COLORS[i%COLORS.size];paint.strokeWidth=stroke}
    canvas.drawArc(chartRect,start+gap/2f,(sweep-gap).coerceAtLeast(0.5f),style==4||style==5,paint)
    paint.clearShadowLayer()
    if(style==5){paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(3).toFloat();paint.color=Color.BLACK;canvas.drawArc(chartRect,start,sweep,true,paint)}
@@ -837,8 +835,7 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
  override fun onTouchEvent(event:android.view.MotionEvent):Boolean{
   if(event.action==MotionEvent.ACTION_UP){val cx=width/2f;val cy=height/2f;var angle=Math.toDegrees(kotlin.math.atan2((event.y-cy).toDouble(),(event.x-cx).toDouble())).toFloat()+90f;if(angle<0)angle+=360f;val total=values.values.sum();var acc=0f;values.entries.forEach{entry->val sweep=(entry.value/total*360f).toFloat();if(angle>=acc&&angle<acc+sweep){onSelect(entry.key);performClick();return true};acc+=sweep}}
   return true
- }
- override fun performClick():Boolean{super.performClick();return true}
+ } override fun performClick():Boolean{super.performClick();return true}
 }
 
 
