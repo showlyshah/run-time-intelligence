@@ -334,7 +334,6 @@ class MainActivity:Activity(){
   val dialog=show()
   dialog.window?.setBackgroundDrawable(surfaceDrawable(24f))
   dialog.window?.setDimAmount(if(STYLE_INDEX==2||STYLE_INDEX==10)0.58f else 0.42f)
-  dialog.findViewById<TextView>(android.R.id.alertTitle)?.apply{setTextColor(GOLD);typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)}
   dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(TEXT_PRIMARY)
   listOf(AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL).forEach{which->
    dialog.getButton(which)?.apply{setTextColor(if(STYLE_INDEX==5)Color.BLACK else GOLD);typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);isAllCaps=false}
