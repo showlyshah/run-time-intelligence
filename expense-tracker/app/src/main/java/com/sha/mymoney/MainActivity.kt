@@ -562,7 +562,7 @@ class MainActivity:Activity(){
   if(prefs.getString("backup_state","")=="retrying")backupStatus.addView(text("Backup will retry automatically. Your data remains on this device.",11f,0xFFFFB86B.toInt()))
   c.addView(backupStatus)
   c.addView(text("Recent transactions",19f,GOLD))
-  val search=inputField().apply{hint="Search title, category, account or date";setSingleLine(true);textSize=14f;setTextColor(if(darkThemeActive)Color.WHITE else 0xFF172033.toInt());setHintTextColor(MUTED);setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(PANEL,14f)}
+  val search=inputField().apply{hint="Search title, category, account or date";setSingleLine(true);textSize=14f;setTextColor(if(darkThemeActive)Color.WHITE else 0xFF172033.toInt());setHintTextColor(MUTED);setPadding(dp(14),dp(10),dp(14),dp(10))}
   c.addView(search)
   val listHost=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   c.addView(listHost)
