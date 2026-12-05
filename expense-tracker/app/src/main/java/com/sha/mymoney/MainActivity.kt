@@ -169,8 +169,8 @@ class MainActivity:Activity(){
   val dark=if(themeChoice==0)systemDark else themeChoice!=1
   val themeAccents=intArrayOf(0xFF4D9FFF.toInt(),0xFF4D9FFF.toInt(),0xFF58A6FF.toInt(),0xFF38D9A9.toInt(),0xFFB69CFF.toInt(),0xFFFFC45E.toInt(),0xFFFF82A7.toInt(),0xFF43D6D0.toInt(),0xFFE85D75.toInt(),0xFF6574CD.toInt(),0xFF8BCB88.toInt(),0xFFFF8A5B.toInt(),0xFF9AA4B2.toInt(),0xFF4AB6D8.toInt(),0xFFC27B45.toInt())
   val accent=themeAccents[themeChoice.coerceIn(0,themeAccents.lastIndex)]
-  BG=if(dark)0xFF080E1B.toInt() else 0xFFF2F6FC.toInt()
-  PANEL=if(dark)0xFF111D31.toInt() else 0xFFFFFFFF.toInt()
+  BG=if(dark)0xFF070B16.toInt() else 0xFFF3F6FC.toInt()
+  PANEL=if(dark)0xCC1B2940.toInt() else 0xDDFEFFFF.toInt()
   GOLD=accent
   MUTED=if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt()
   COLORS=intArrayOf(accent,0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())
@@ -197,7 +197,7 @@ class MainActivity:Activity(){
   }
  }
  private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(GOLD==0xFFFFC45E.toInt())0xFF172033.toInt() else Color.WHITE);textSize=14f;isAllCaps=false;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);background=rounded(GOLD,24f);elevation=dp(3).toFloat();setPadding(dp(12),dp(5),dp(12),dp(5));expressiveTouch(this);setOnClickListener{action()}}
- private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(10),dp(12),dp(10));background=rounded(PANEL,26f,if(BG==0xFFF2F6FC.toInt())0xFFDCE5F2.toInt() else 0xFF263B59.toInt());elevation=dp(2).toFloat();expressiveTouch(this)}
+ private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12));background=rounded(PANEL,28f,if(BG==0xFFF3F6FC.toInt())0xBFFFFFFF.toInt() else 0x665F86B8.toInt());elevation=dp(8).toFloat();expressiveTouch(this)}
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
  private fun dateNow()=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);applyTheme();store=Store(this);store.categories();if(intent.getBooleanExtra("open_about",false))tab=6;scheduleMonthlyBackup();scheduleBillReminders();scheduleVersionChecks();showUpdateNotificationIfAvailable();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),711);window.statusBarColor=BG;window.navigationBarColor=BG;@Suppress("DEPRECATION") window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;show()}
@@ -230,7 +230,7 @@ class MainActivity:Activity(){
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
-  val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=rounded(PANEL,20f);setPadding(dp(5),dp(5),dp(5),dp(5))}
+  val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=rounded(PANEL,26f,if(BG==0xFFF3F6FC.toInt())0xBFFFFFFF.toInt() else 0x665F86B8.toInt());elevation=dp(12).toFloat();setPadding(dp(6),dp(6),dp(6),dp(6))}
   val labels=listOf("📒  Records","📊  Analysis","🎯  Budgets","🏦  Accounts","🎨  Categories","🧾  Bills")
   for(rowIndex in 0..1){
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
