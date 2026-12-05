@@ -1,7 +1,5 @@
 package com.sha.mymoney
 
-import com.example.liquidglass.LiquidGlassTabBar
-import com.example.liquidglass.LiquidGlassView
 
 import android.app.*
 import android.animation.ValueAnimator
@@ -425,28 +423,15 @@ class MainActivity:Activity(){
   }
  }
  private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2){if(darkThemeActive)0xFFF4F8FF.toInt() else 0xFF19324A.toInt()}else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=android.graphics.drawable.InsetDrawable(actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f}),0,dp(5),0,dp(5));elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
- private inner class LiquidGlassPanel:LiquidGlassView(this@MainActivity){
+ // Crash-safe native glass container; no third-party View subclass or sensor lifecycle.
+ private inner class LiquidGlassPanel:FrameLayout(this@MainActivity){
   lateinit var panelContent:LinearLayout
   init{
+   clipChildren=false
+   clipToPadding=false
+   background=liquidGlass(24f)
    panelContent=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
    super.addView(panelContent,FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.WRAP_CONTENT))
-   backdropSource=root
-   enableBackdropBlur=true
-   enableChromaticAberration=true
-   enableChromaticDispersion=false
-   enableShadow=true
-   enableEdgeHighlight=true
-   edgeHighlightBorderWidth=1.25f
-   edgeHighlightOpacity=82f
-   blurAmount=0.082f
-   saturation=148f
-   aberrationIntensity=1.35f
-   cornerRadius=dp(24).toFloat()
-   glassTint=if(darkThemeActive)0x55334D6B else 0x66FFFFFF
-   enableAdaptiveTint=true
-   enableDynamicBackground=false
-   enableSensorHighlight=false
-   setWillNotDraw(false)
   }
   override fun addView(child:View?){panelContent.addView(child)}
   override fun addView(child:View?,params:ViewGroup.LayoutParams?){panelContent.addView(child,params)}
@@ -498,7 +483,7 @@ class MainActivity:Activity(){
   val head:ViewGroup=if(STYLE_INDEX==2)LiquidGlassPanel() else LinearLayout(this)
   setPanelOrientation(head,LinearLayout.HORIZONTAL)
   setPanelGravity(head,Gravity.CENTER_VERTICAL)
-  if(STYLE_INDEX==2){(head as LiquidGlassPanel).cornerRadius=dp(24).toFloat();head.elevation=dp(2).toFloat()}else head.background=null
+  if(STYLE_INDEX==2){head.background=liquidGlass(24f);head.elevation=dp(2).toFloat()}else head.background=null
   head.setPadding(dp(10),dp(3),dp(10),dp(3))
   head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
@@ -506,38 +491,18 @@ class MainActivity:Activity(){
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
-  if(STYLE_INDEX==2){
-   val titles=listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")
-   val nav=LiquidGlassTabBar(this).apply{
-    setTabs(titles.mapIndexed{index,title->LiquidGlassTabBar.TabItem(title,TextGlyphDrawable(navGlyph(index)))})
-    selectedTintColor=GOLD
-    selectedIndex=tab.coerceIn(0,5)
-    cornerRadius=dp(24).toFloat()
-    glassTint=if(darkThemeActive)0x66334D6B else 0x66FFFFFF
-    blurAmount=0.075f
-    saturation=155f
-    aberrationIntensity=2.2f
-    enableDynamicBackground=true
-    enableAdaptiveTint=true
-    enableSensorHighlight=Build.VERSION.SDK_INT>=33
-    onTabSelected={index->tab=index;chosenCategory=null;show()}
-   }
-   root.addView(nav,LinearLayout.LayoutParams(-1,dp(76)).apply{topMargin=dp(8)})
-  }else{
-   val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=if(STYLE_INDEX==3)0f else dp(5).toFloat();if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
-   val labels=listOf("📒  Records","📊  Analysis","🎯  Budgets","🏦  Accounts","🎨  Categories","🧾  Bills")
-   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
-   for(index in 0..5){
-    val glyph=navGlyph(index)
-    val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index){if(STYLE_INDEX==2)liquidGlassAction(18f)else selectionDrawable(GOLD,18f)}else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
-    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
-    item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
-    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
-   }
-   nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
-   root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
- 
+  // Native navigation shared by all styles; Liquid Glass only changes its surfaces.
+  val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=dp(3).toFloat();setPadding(dp(7),dp(7),dp(7),dp(7))}
+  val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
+  for(index in 0..5){
+   val glyph=navGlyph(index)
+   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index){if(STYLE_INDEX==2)liquidGlassAction(18f)else selectionDrawable(GOLD,18f)}else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+   item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
+   item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
+   row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
   }
+  nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
+  root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
   applyConsistentSpacing(content)
   setContentView(root)
   root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f
