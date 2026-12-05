@@ -39,12 +39,15 @@ import androidx.dynamicanimation.animation.SpringForce
 
 private var STYLE_INDEX = 3
 private val STYLE_NAMES = listOf("Material You","Glassmorphism","Liquid Glass","Neumorphism","Bento Grid","Neo-Brutalism","Claymorphism","Modern Skeuomorphism","Cyberpunk / Neon HUD","Swiss Minimalist")
+private val PALETTE_NAMES = listOf("System default","Light","Ocean blue","Emerald","Violet","Amber","Rose","Teal","Crimson","Indigo","Mint","Sunset","Graphite","Arctic","Copper")
+private val PALETTE_BASES = intArrayOf(0xFF4D9FFF.toInt(),0xFF4D9FFF.toInt(),0xFF2878D0.toInt(),0xFF168A67.toInt(),0xFF7954C8.toInt(),0xFFD99A19.toInt(),0xFFD85E91.toInt(),0xFF159E9A.toInt(),0xFFC84250.toInt(),0xFF5364C9.toInt(),0xFF63A94F.toInt(),0xFFE47742.toInt(),0xFF7B8794.toInt(),0xFF2798C5.toInt(),0xFFAD6738.toInt())
 private var BG = 0xFF080E1B.toInt()
 private var PANEL = 0xFF111D31.toInt()
 private var GOLD = 0xFF4D9FFF.toInt()
 private var MUTED = 0xFF9CB2CE.toInt()
 private var TEXT_PRIMARY = Color.WHITE
 private var BORDER = 0xFF26364A.toInt()
+private var ACCENT_TEXT = Color.WHITE
 private var COLORS = intArrayOf(0xFF4D9FFF.toInt(),0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())
 private val CUSTOM_CATEGORY_ICONS=mutableMapOf<String,String>()
 private fun categoryIcon(name:String):String=CUSTOM_CATEGORY_ICONS[name]?.takeIf{it.isNotBlank()}?:when(name.lowercase(Locale.ROOT)){"food","groceries","restaurant"->"🍔";"transport","travel","fuel"->"🚗";"shopping","clothes"->"🛍️";"bills","utilities","rent"->"🧾";"health","medical"->"💊";"entertainment","movies"->"🎬";"salary","income"->"💰";"education"->"📚";"home"->"🏠";"subscriptions"->"📱";"cash"->"💵";"bank"->"🏦";"savings"->"🐷";else->"✨"}
@@ -210,13 +213,16 @@ class MainActivity:Activity(){
  private var chosenCategory:String?=null
  private var exportFormat="pdf"
  private var styleChoice=3
+ private var paletteChoice=0
  private var darkThemeActive=false
  private var neoLightShadow=Color.WHITE
  private var neoDarkShadow=0xFFB8C1CD.toInt()
  private var neoPressedFill=0xFFDDE4ED.toInt()
  private var neoEdge=0xFFB8C1CD.toInt()
  private fun applyTheme(){
-  styleChoice=getSharedPreferences("logantech_ui",MODE_PRIVATE).getInt("ui_style_choice",3).coerceIn(0,STYLE_NAMES.lastIndex)
+  val uiPrefs=getSharedPreferences("logantech_ui",MODE_PRIVATE)
+  styleChoice=uiPrefs.getInt("ui_style_choice",3).coerceIn(0,STYLE_NAMES.lastIndex)
+  paletteChoice=uiPrefs.getInt("theme_choice",0).coerceIn(0,PALETTE_NAMES.lastIndex)
   STYLE_INDEX=styleChoice
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
   val dark=when(styleChoice){0,3->systemDark;1,2,7,8->true;else->false}
@@ -227,12 +233,28 @@ class MainActivity:Activity(){
   val foregrounds=intArrayOf(if(dark)Color.WHITE else 0xFF211D29.toInt(),Color.WHITE,Color.WHITE,if(dark)Color.WHITE else 0xFF172033.toInt(),0xFF20252B.toInt(),0xFF171717.toInt(),0xFF49364F.toInt(),0xFFF4F1E9.toInt(),0xFFE8FDFF.toInt(),0xFF111111.toInt())
   val mutedColors=intArrayOf(if(dark)0xFFBDB5CC.toInt() else 0xFF625B71.toInt(),0xFFB6CBE0.toInt(),0xFF9CCDE4.toInt(),if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt(),0xFF68717B.toInt(),0xFF393939.toInt(),0xFF8D748F.toInt(),0xFFBBC2C9.toInt(),0xFF77C9D2.toInt(),0xFF666666.toInt())
   BG=backgrounds[styleChoice];PANEL=panels[styleChoice];GOLD=accents[styleChoice];TEXT_PRIMARY=foregrounds[styleChoice];MUTED=mutedColors[styleChoice]
+  val base=PALETTE_BASES[paletteChoice]
+  fun harmony(offset:Float,saturation:Float=0.72f,value:Float=0.92f):Int{
+   val hsv=FloatArray(3);Color.colorToHSV(base,hsv);hsv[0]=(hsv[0]+offset+360f)%360f
+   hsv[1]=(hsv[1]*saturation).coerceIn(0.22f,0.9f);hsv[2]=value.coerceIn(0.3f,1f)
+   return Color.HSVToColor(hsv)
+  }
+  GOLD=base
+  val support=intArrayOf(harmony(-28f),harmony(28f),harmony(150f,0.58f,0.88f),harmony(210f,0.58f,0.88f))
+  COLORS=intArrayOf(base,support[0],support[1],support[2],harmony(180f,0.55f,0.9f),support[3],harmony(90f,0.48f,0.86f),harmony(240f,0.5f,0.9f))
+  fun tint(surface:Int,amount:Float):Int{
+   val a=Color.alpha(surface)
+   return Color.argb(a,(Color.red(surface)*(1f-amount)+Color.red(base)*amount).toInt(),(Color.green(surface)*(1f-amount)+Color.green(base)*amount).toInt(),(Color.blue(surface)*(1f-amount)+Color.blue(base)*amount).toInt())
+  }
+  BG=tint(BG,0.035f);PANEL=tint(PANEL,0.065f);BORDER=tint(BORDER,0.20f)
+  ACCENT_TEXT=if(Color.luminance(GOLD)>0.62f)0xFF171717.toInt() else Color.WHITE
   BORDER=when(styleChoice){5->Color.BLACK;8->0xFF00AFC2.toInt();9->0xFFE2E2E0.toInt();7->0xFF697784.toInt();else->if(dark)0xFF35465B.toInt() else 0xFFE0E3E8.toInt()}
   neoLightShadow=if(styleChoice==3&&!dark)Color.WHITE else 0xFF33445A.toInt()
   neoDarkShadow=if(styleChoice==3&&dark)0xFF030711.toInt() else if(styleChoice==3)0xFFB8C1CD.toInt() else BORDER
   neoPressedFill=if(styleChoice==3&&dark)0xFF0C1728.toInt() else if(styleChoice==3)0xFFDDE4ED.toInt() else PANEL
   neoEdge=neoDarkShadow
-  COLORS=when(styleChoice){5->intArrayOf(0xFFFF4D4D.toInt(),0xFF1463D6.toInt(),0xFFFFC928.toInt(),0xFF00A878.toInt(),0xFF9C43C7.toInt(),0xFFFF8A00.toInt());8->intArrayOf(0xFF00F5FF.toInt(),0xFFFF2BD6.toInt(),0xFFB7FF00.toInt(),0xFF9A5CFF.toInt(),0xFFFF8A00.toInt(),0xFF00D68F.toInt());9->intArrayOf(0xFF111111.toInt(),0xFF777777.toInt(),0xFFB0B0B0.toInt(),0xFF3D5AFE.toInt(),0xFF00A884.toInt());else->intArrayOf(GOLD,0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())}
+  // UI style owns shape and effects; selected palette owns the coordinated colour family.
+  COLORS=when(styleChoice){5->intArrayOf(GOLD,0xFF171717.toInt(),COLORS[2],COLORS[3],COLORS[4],COLORS[5]);8->intArrayOf(GOLD,COLORS[4],COLORS[6],COLORS[7],COLORS[2],COLORS[3]);9->intArrayOf(GOLD,0xFF777777.toInt(),0xFFB0B0B0.toInt(),COLORS[3],COLORS[5]);else->COLORS}
   window.statusBarColor=BG;window.navigationBarColor=BG
   @Suppress("DEPRECATION")
   window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or if(dark)0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -364,15 +386,39 @@ class MainActivity:Activity(){
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    for(j in i until minOf(i+2,STYLE_NAMES.size)){
     val selected=styleChoice==j
-    val chip=Button(this).apply{text=String.format(Locale.US,"%02d  %s",j+1,STYLE_NAMES[j]);textSize=11f;isAllCaps=false;gravity=Gravity.CENTER;setTextColor(if(selected)if(j==5)Color.BLACK else if(j==8)0xFFBFFFFF.toInt() else TEXT_PRIMARY else MUTED);background=if(selected)actionDrawable(18f)else surfaceDrawable(18f);setPadding(dp(5),dp(5),dp(5),dp(5));minHeight=dp(54);expressiveTouch(this);setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("ui_style_choice",j).apply();applyTheme();show()}}
-    row.addView(chip,LinearLayout.LayoutParams(0,dp(56),1f).apply{setMargins(dp(3),dp(3),dp(3),dp(3))})
+    val chip=Button(this).apply{text=String.format(Locale.US,"%02d  %s",j+1,STYLE_NAMES[j]);textSize=10f;isAllCaps=false;gravity=Gravity.CENTER;setTextColor(if(selected)ACCENT_TEXT else MUTED);background=if(selected)actionDrawable(14f)else surfaceDrawable(14f);setPadding(dp(3),dp(3),dp(3),dp(3));minHeight=dp(44);minimumHeight=dp(44);expressiveTouch(this);setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("ui_style_choice",j).apply();applyTheme();show()}}
+    row.addView(chip,LinearLayout.LayoutParams(0,dp(46),1f).apply{setMargins(dp(5),dp(4),dp(5),dp(4))})
    }
-   if(STYLE_NAMES.size-i<2)row.addView(View(this),LinearLayout.LayoutParams(0,dp(56),1f))
+   if(STYLE_NAMES.size-i<2)row.addView(View(this),LinearLayout.LayoutParams(0,dp(46),1f))
    chips.addView(row)
   }
   themePanel.addView(chips)
   themePanel.addView(text("Current style: "+STYLE_NAMES[styleChoice]+". Style changes affect presentation only; existing data and feature behaviour are shared.",11f,MUTED))
   c.addView(themePanel)
+  c.addView(text("THEME PALETTE",12f,MUTED))
+  val palettePanel=panel()
+  palettePanel.addView(text("Choose your colour harmony",19f,GOLD))
+  palettePanel.addView(text("15 coordinated colour palettes, each with a dominant hue and supporting colour-wheel harmonies. The visual style and palette are saved independently.",12f,MUTED))
+  val paletteGrid=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+  for(i in PALETTE_NAMES.indices step 3){
+   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+   for(j in i until minOf(i+3,PALETTE_NAMES.size)){
+    val selected=paletteChoice==j;val swatch=PALETTE_BASES[j]
+    val chip=Button(this).apply{
+     text="●  "+PALETTE_NAMES[j];textSize=9f;isAllCaps=false;gravity=Gravity.CENTER
+     setTextColor(if(selected){if(Color.luminance(swatch)>0.62f)0xFF171717.toInt() else Color.WHITE}else MUTED)
+     background=rounded(if(selected)swatch else PANEL,12f,if(selected)swatch else BORDER)
+     setPadding(dp(2),dp(2),dp(2),dp(2));minHeight=dp(38);minimumHeight=dp(38);expressiveTouch(this)
+     setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("theme_choice",j).apply();applyTheme();show()}
+    }
+    row.addView(chip,LinearLayout.LayoutParams(0,dp(40),1f).apply{setMargins(dp(5),dp(4),dp(5),dp(4))})
+   }
+   if(PALETTE_NAMES.size-i<3)row.addView(View(this),LinearLayout.LayoutParams(0,dp(40),(3-(PALETTE_NAMES.size-i)).toFloat()))
+   paletteGrid.addView(row)
+  }
+  palettePanel.addView(paletteGrid)
+  palettePanel.addView(text("Selected palette: "+PALETTE_NAMES[paletteChoice]+"  •  UI design: "+STYLE_NAMES[styleChoice],11f,MUTED))
+  c.addView(palettePanel)
   val updates=getSharedPreferences("logantech_updates",MODE_PRIVATE)
   val updatePanel=panel()
   updatePanel.addView(text("APP UPDATES",11f,MUTED))
