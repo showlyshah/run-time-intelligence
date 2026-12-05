@@ -37,11 +37,14 @@ import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 
-private const val DESIGN_STYLE = "NEUMORPHIC"
+private var STYLE_INDEX = 3
+private val STYLE_NAMES = listOf("Material You","Glassmorphism","Liquid Glass","Neumorphism","Bento Grid","Neo-Brutalism","Claymorphism","Modern Skeuomorphism","Cyberpunk / Neon HUD","Swiss Minimalist")
 private var BG = 0xFF080E1B.toInt()
 private var PANEL = 0xFF111D31.toInt()
 private var GOLD = 0xFF4D9FFF.toInt()
 private var MUTED = 0xFF9CB2CE.toInt()
+private var TEXT_PRIMARY = Color.WHITE
+private var BORDER = 0xFF26364A.toInt()
 private var COLORS = intArrayOf(0xFF4D9FFF.toInt(),0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())
 private val CUSTOM_CATEGORY_ICONS=mutableMapOf<String,String>()
 private fun categoryIcon(name:String):String=CUSTOM_CATEGORY_ICONS[name]?.takeIf{it.isNotBlank()}?:when(name.lowercase(Locale.ROOT)){"food","groceries","restaurant"->"🍔";"transport","travel","fuel"->"🚗";"shopping","clothes"->"🛍️";"bills","utilities","rent"->"🧾";"health","medical"->"💊";"entertainment","movies"->"🎬";"salary","income"->"💰";"education"->"📚";"home"->"🏠";"subscriptions"->"📱";"cash"->"💵";"bank"->"🏦";"savings"->"🐷";else->"✨"}
@@ -206,45 +209,66 @@ class MainActivity:Activity(){
  private var period="Month"
  private var chosenCategory:String?=null
  private var exportFormat="pdf"
- private var themeChoice=0
+ private var styleChoice=3
  private var darkThemeActive=false
- private var neoLightShadow=0xFFFFFFFF.toInt()
+ private var neoLightShadow=Color.WHITE
  private var neoDarkShadow=0xFFB8C1CD.toInt()
  private var neoPressedFill=0xFFDDE4ED.toInt()
  private var neoEdge=0xFFB8C1CD.toInt()
  private fun applyTheme(){
-  themeChoice=getSharedPreferences("logantech_ui",MODE_PRIVATE).getInt("theme_choice",0)
+  styleChoice=getSharedPreferences("logantech_ui",MODE_PRIVATE).getInt("ui_style_choice",3).coerceIn(0,STYLE_NAMES.lastIndex)
+  STYLE_INDEX=styleChoice
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val dark=if(themeChoice==0)systemDark else themeChoice!=1
-  val themeAccents=intArrayOf(0xFF4D9FFF.toInt(),0xFF4D9FFF.toInt(),0xFF58A6FF.toInt(),0xFF38D9A9.toInt(),0xFFB69CFF.toInt(),0xFFFFC45E.toInt(),0xFFFF82A7.toInt(),0xFF43D6D0.toInt(),0xFFE85D75.toInt(),0xFF6574CD.toInt(),0xFF8BCB88.toInt(),0xFFFF8A5B.toInt(),0xFF9AA4B2.toInt(),0xFF4AB6D8.toInt(),0xFFC27B45.toInt())
-  val accent=themeAccents[themeChoice.coerceIn(0,themeAccents.lastIndex)]
+  val dark=when(styleChoice){0,3->systemDark;1,2,7,8->true;else->false}
   darkThemeActive=dark
-  if(dark){
-   val hue=FloatArray(3);Color.colorToHSV(accent,hue)
-   BG=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.34f).coerceIn(0.08f,0.24f),0.105f))
-   PANEL=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.42f).coerceIn(0.10f,0.30f),0.155f))
-   neoLightShadow=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.38f).coerceIn(0.08f,0.25f),0.235f))
-   neoDarkShadow=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.48f).coerceIn(0.10f,0.34f),0.045f))
-   neoPressedFill=Color.HSVToColor(255,floatArrayOf(hue[0],(hue[1]*0.40f).coerceIn(0.09f,0.28f),0.125f))
-   neoEdge=neoDarkShadow
-  }else{
-   BG=0xFFE8EDF4.toInt();PANEL=0xFFE8EDF4.toInt()
-   neoLightShadow=Color.WHITE;neoDarkShadow=0xFFB8C1CD.toInt()
-   neoPressedFill=0xFFDDE4ED.toInt();neoEdge=0xFFB8C1CD.toInt()
-  }
-  GOLD=accent
-  MUTED=if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt()
-  COLORS=intArrayOf(accent,0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())
+  val accents=intArrayOf(0xFF6750A4.toInt(),0xFF8DD9FF.toInt(),0xFF6DEBFF.toInt(),0xFF4D9FFF.toInt(),0xFF23866A.toInt(),0xFFFF4D4D.toInt(),0xFFE98AB8.toInt(),0xFFE5B86B.toInt(),0xFF00F5FF.toInt(),0xFF171717.toInt())
+  val backgrounds=intArrayOf(if(dark)0xFF14121B.toInt() else 0xFFF5F2FA.toInt(),0xFF0B1424.toInt(),0xFF061525.toInt(),if(dark)0xFF080E1B.toInt() else 0xFFE8EDF4.toInt(),0xFFF0F2F5.toInt(),0xFFFFF3CF.toInt(),0xFFF2EAF7.toInt(),0xFF252B33.toInt(),0xFF05050B.toInt(),0xFFFAFAF8.toInt())
+  val panels=intArrayOf(if(dark)0xFF24212D.toInt() else Color.WHITE,0xAA263B55.toInt(),0xCC174064.toInt(),if(dark)0xFF111D31.toInt() else 0xFFE8EDF4.toInt(),Color.WHITE,0xFFFFD84D.toInt(),0xFFFFF9FD.toInt(),0xFF414B56.toInt(),0xFF101020.toInt(),Color.WHITE)
+  val foregrounds=intArrayOf(if(dark)Color.WHITE else 0xFF211D29.toInt(),Color.WHITE,Color.WHITE,if(dark)Color.WHITE else 0xFF172033.toInt(),0xFF20252B.toInt(),0xFF171717.toInt(),0xFF49364F.toInt(),0xFFF4F1E9.toInt(),0xFFE8FDFF.toInt(),0xFF111111.toInt())
+  val mutedColors=intArrayOf(if(dark)0xFFBDB5CC.toInt() else 0xFF625B71.toInt(),0xFFB6CBE0.toInt(),0xFF9CCDE4.toInt(),if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt(),0xFF68717B.toInt(),0xFF393939.toInt(),0xFF8D748F.toInt(),0xFFBBC2C9.toInt(),0xFF77C9D2.toInt(),0xFF666666.toInt())
+  BG=backgrounds[styleChoice];PANEL=panels[styleChoice];GOLD=accents[styleChoice];TEXT_PRIMARY=foregrounds[styleChoice];MUTED=mutedColors[styleChoice]
+  BORDER=when(styleChoice){5->Color.BLACK;8->0xFF00AFC2.toInt();9->0xFFE2E2E0.toInt();7->0xFF697784.toInt();else->if(dark)0xFF35465B.toInt() else 0xFFE0E3E8.toInt()}
+  neoLightShadow=if(styleChoice==3&&!dark)Color.WHITE else 0xFF33445A.toInt()
+  neoDarkShadow=if(styleChoice==3&&dark)0xFF030711.toInt() else if(styleChoice==3)0xFFB8C1CD.toInt() else BORDER
+  neoPressedFill=if(styleChoice==3&&dark)0xFF0C1728.toInt() else if(styleChoice==3)0xFFDDE4ED.toInt() else PANEL
+  neoEdge=neoDarkShadow
+  COLORS=when(styleChoice){5->intArrayOf(0xFFFF4D4D.toInt(),0xFF1463D6.toInt(),0xFFFFC928.toInt(),0xFF00A878.toInt(),0xFF9C43C7.toInt(),0xFFFF8A00.toInt());8->intArrayOf(0xFF00F5FF.toInt(),0xFFFF2BD6.toInt(),0xFFB7FF00.toInt(),0xFF9A5CFF.toInt(),0xFFFF8A00.toInt(),0xFF00D68F.toInt());9->intArrayOf(0xFF111111.toInt(),0xFF777777.toInt(),0xFFB0B0B0.toInt(),0xFF3D5AFE.toInt(),0xFF00A884.toInt());else->intArrayOf(GOLD,0xFF37C7F4.toInt(),0xFF8B9BFF.toInt(),0xFF54D6B0.toInt(),0xFFFFC857.toInt(),0xFFB58BFF.toInt(),0xFFFF7AA8.toInt(),0xFF66D9E8.toInt(),0xFF9AD86B.toInt(),0xFFFF9A65.toInt())}
   window.statusBarColor=BG;window.navigationBarColor=BG
   @Suppress("DEPRECATION")
   window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or if(dark)0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
- private fun text(s:String,size:Float=15f,color:Int=if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=if(size>=19f)Typeface.create("sans-serif-medium",Typeface.NORMAL) else Typeface.create("sans-serif",Typeface.NORMAL)}
- private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(radius.toInt()).toFloat();setStroke(dp(1),if(stroke!=0)stroke else if(darkThemeActive)neoDarkShadow else 0xFFF9FBFF.toInt())}
+ private fun text(s:String,size:Float=15f,color:Int=TEXT_PRIMARY):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=when(STYLE_INDEX){5->Typeface.create("sans-serif-black",Typeface.BOLD);7->Typeface.create("serif",Typeface.NORMAL);8->Typeface.create("monospace",Typeface.NORMAL);9->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);else->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL)}}
+ private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(if(STYLE_INDEX==5)0 else if(STYLE_INDEX==9)2 else radius.toInt()).toFloat();setStroke(dp(if(STYLE_INDEX==5)2 else 1),if(stroke!=0)stroke else BORDER)}
  private fun neoSurface(radius:Float=22f):android.graphics.drawable.Drawable=NeumorphicSurfaceDrawable(PANEL,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoDarkShadow)
  private fun neoPressed(radius:Float=18f):android.graphics.drawable.Drawable=NeumorphicPressedDrawable(neoPressedFill,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoEdge)
- private fun neumorphicBackground(radius:Float=22f):android.graphics.drawable.Drawable=if(DESIGN_STYLE=="NEUMORPHIC")neoSurface(radius)else rounded(PANEL,radius)
+ private fun neumorphicBackground(radius:Float=22f):android.graphics.drawable.Drawable=if(STYLE_INDEX==3)neoSurface(radius)else rounded(PANEL,radius)
+ private fun surfaceDrawable(radius:Float):android.graphics.drawable.Drawable{
+  val r=dp(when(STYLE_INDEX){5->0;9->2;6->30;else->radius.toInt()}).toFloat()
+  return when(STYLE_INDEX){
+   3->neoSurface(radius)
+   1->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xCC314B69.toInt(),0xAA172B45.toInt())).apply{cornerRadius=r;setStroke(dp(1),0x88D9F1FF.toInt())}
+   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xEE28709A.toInt(),0xCC102C4C.toInt(),0xEE10243A.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xAA9DF4FF.toInt())}
+   5->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
+   6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFFEFF.toInt(),0xFFF3DDF2.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE4CBE8.toInt())}
+   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF596674.toInt(),0xFF303943.toInt(),0xFF4B5662.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF788794.toInt())}
+   8->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),GOLD)}
+   9->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),0xFFE4E4E0.toInt())}
+   else->rounded(PANEL,radius,BORDER)
+  }
+ }
+ private fun actionDrawable(radius:Float):android.graphics.drawable.Drawable{
+  val r=dp(when(STYLE_INDEX){5->0;9->2;6->26;else->radius.toInt()}).toFloat()
+  return when(STYLE_INDEX){
+   3->neoSurface(radius)
+   5->android.graphics.drawable.GradientDrawable().apply{setColor(GOLD);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
+   8->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF15202A.toInt());cornerRadius=r;setStroke(dp(1),GOLD)}
+   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFB6F7FF.toInt(),GOLD,0xFF24658B.toInt())).apply{cornerRadius=r;setStroke(dp(1),Color.WHITE)}
+   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF798895.toInt(),0xFF414C57.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF9AA7B1.toInt())}
+   6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFE4F2.toInt(),0xFFECCCF0.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE0C1E5.toInt())}
+   else->rounded(if(STYLE_INDEX==1)0xAA3B5876.toInt() else GOLD,radius,BORDER)
+  }
+ }
  private fun animateExpressive(view:View,pressed:Boolean){
   val target=if(pressed)0.965f else 1f
   SpringAnimation(view,DynamicAnimation.SCALE_X,target).apply{spring=SpringForce(target).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()}
@@ -260,8 +284,8 @@ class MainActivity:Activity(){
    false
   }
  }
- private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(darkThemeActive)0xFFE5ECF5.toInt() else 0xFF34445A.toInt());textSize=14f;isAllCaps=false;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);background=if(DESIGN_STYLE=="NEUMORPHIC")neoSurface(20f)else rounded(if(darkThemeActive)0xFF1A2638.toInt() else 0xFFE8EDF4.toInt(),22f);elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(7).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
- private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(16),dp(18),dp(16));background=if(DESIGN_STYLE=="NEUMORPHIC")neoSurface(24f)else rounded(PANEL,24f,if(darkThemeActive)neoDarkShadow else 0xFFF7FAFF.toInt());elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(9).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
+ private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2)0xFF06243A.toInt() else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f});elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
+ private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(if(STYLE_INDEX==4)16 else 18),dp(16),dp(if(STYLE_INDEX==4)16 else 18),dp(16));background=surfaceDrawable(when(STYLE_INDEX){5->0f;6->30f;9->2f;else->24f});elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();7->dp(4).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
  private fun dateNow()=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);applyTheme();store=Store(this);store.categories();if(intent.getBooleanExtra("open_about",false))tab=6;scheduleMonthlyBackup();scheduleBillReminders();scheduleVersionChecks();showUpdateNotificationIfAvailable();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),711);window.statusBarColor=BG;window.navigationBarColor=BG;@Suppress("DEPRECATION") window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;show()}
@@ -294,12 +318,12 @@ class MainActivity:Activity(){
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
-  val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=neumorphicBackground(24f);elevation=if(DESIGN_STYLE=="NEUMORPHIC")0f else dp(10).toFloat();if(DESIGN_STYLE=="NEUMORPHIC")setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
+  val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=if(STYLE_INDEX==3)0f else dp(5).toFloat();if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
   val labels=listOf("📒  Records","📊  Analysis","🎯  Budgets","🏦  Accounts","🎨  Categories","🧾  Bills")
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
   for(index in 0..5){
    val glyph=listOf("▦","◔","◎","▤","◇","▣")[index]
-   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)neoPressed(16f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)if(STYLE_INDEX==3)neoPressed(16f)else actionDrawable(18f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
    item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],9f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true})
    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
@@ -319,7 +343,7 @@ class MainActivity:Activity(){
  }
  private fun aboutPage(c:LinearLayout){
   c.addView(text("ABOUT THIS APP",12f,MUTED))
-  val hero=panel().apply{gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=rounded(PANEL,30f,0xFF2C75C7.toInt())}
+  val hero=panel().apply{gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=surfaceDrawable(30f)}
   hero.addView(text("LOGANTECH",25f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()).apply{gravity=Gravity.CENTER;typeface=Typeface.create("sans-serif-black",Typeface.BOLD)})
   hero.addView(text("EXPENSES TRACKER",14f,GOLD).apply{gravity=Gravity.CENTER})
   hero.addView(text("VIBE CODED BY POWER WIZARD LABZ",15f,0xFF72D6A8.toInt()).apply{gravity=Gravity.CENTER;setPadding(dp(4),dp(18),dp(4),dp(8));typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)})
@@ -331,25 +355,23 @@ class MainActivity:Activity(){
   details.addView(text("Version  $version",12f,MUTED))
   c.addView(details)
   c.addView(button("❔  How to use"){showHowToDialog()})
-  c.addView(text("APP THEME",12f,MUTED))
+  c.addView(text("VISUAL STYLE",12f,MUTED))
   val themePanel=panel()
-  themePanel.addView(text("Choose your look",17f,GOLD))
-  val names=listOf("System default","Light","Ocean blue","Emerald","Violet","Amber","Rose","Teal","Crimson","Indigo","Mint","Sunset","Graphite","Arctic","Copper")
+  themePanel.addView(text("Choose your interface",19f,GOLD))
+  themePanel.addView(text("Ten independent visual systems. Your transactions, calculations and app features stay exactly the same when you switch.",12f,MUTED))
   val chips=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-  var rowStart=0
-  while(rowStart<names.size){
+  for(i in STYLE_NAMES.indices step 2){
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-   for(i in rowStart until minOf(rowStart+3,names.size)){
-    val selected=themeChoice==i
-    val chip=Button(this).apply{text=names[i];textSize=10f;isAllCaps=false;setTextColor(if(selected&&GOLD!=0xFFFFC45E.toInt())Color.WHITE else if(selected)0xFF172033.toInt() else MUTED);background=rounded(if(selected)GOLD else BG,22f);setPadding(dp(2),dp(2),dp(2),dp(2));minHeight=dp(46);expressiveTouch(this);setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("theme_choice",i).apply();applyTheme();show()}}
-    row.addView(chip,LinearLayout.LayoutParams(0,dp(48),1f).apply{setMargins(dp(2),dp(3),dp(2),dp(3))})
+   for(j in i until minOf(i+2,STYLE_NAMES.size)){
+    val selected=styleChoice==j
+    val chip=Button(this).apply{text=String.format(Locale.US,"%02d  %s",j+1,STYLE_NAMES[j]);textSize=11f;isAllCaps=false;gravity=Gravity.CENTER;setTextColor(if(selected)if(j==5)Color.BLACK else if(j==8)0xFFBFFFFF.toInt() else TEXT_PRIMARY else MUTED);background=if(selected)actionDrawable(18f)else surfaceDrawable(18f);setPadding(dp(5),dp(5),dp(5),dp(5));minHeight=dp(54);expressiveTouch(this);setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("ui_style_choice",j).apply();applyTheme();show()}}
+    row.addView(chip,LinearLayout.LayoutParams(0,dp(56),1f).apply{setMargins(dp(3),dp(3),dp(3),dp(3))})
    }
-   if(names.size-rowStart<3)row.addView(View(this),LinearLayout.LayoutParams(0,dp(48),(3-(names.size-rowStart)).toFloat()))
+   if(STYLE_NAMES.size-i<2)row.addView(View(this),LinearLayout.LayoutParams(0,dp(56),1f))
    chips.addView(row)
-   rowStart+=3
   }
   themePanel.addView(chips)
-  themePanel.addView(text("System default follows your phone's light or dark appearance. Each colour theme uses a coordinated tinted Neumorphic surface, highlight and shadow; only Light uses white highlights.",11f,MUTED))
+  themePanel.addView(text("Current style: "+STYLE_NAMES[styleChoice]+". Style changes affect presentation only; existing data and feature behaviour are shared.",11f,MUTED))
   c.addView(themePanel)
   val updates=getSharedPreferences("logantech_updates",MODE_PRIVATE)
   val updatePanel=panel()
@@ -707,7 +729,7 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
  private val label=Paint(3).apply{color=Color.WHITE;textAlign=Paint.Align.CENTER;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)}
  private var selected=-1
  private var chartRect=RectF()
- override fun onDraw(canvas:Canvas){super.onDraw(canvas);val total=values.values.sum();if(total<=0)return;val size=minOf(width,height).toFloat();val d=dp(18).toFloat();chartRect=RectF((width-size)/2+d,(height-size)/2+d,(width+size)/2-d,(height+size)/2-d);var start=-90f;val stroke=dp(30).toFloat();values.entries.forEachIndexed{i,e->paint.color=COLORS[i%COLORS.size];paint.style=Paint.Style.STROKE;paint.strokeWidth=stroke;paint.strokeCap=Paint.Cap.BUTT;val sweep=(e.value/total*360).toFloat();canvas.drawArc(chartRect,start+2f,(sweep-4f).coerceAtLeast(1f),false,paint);val mid=Math.toRadians((start+sweep/2).toDouble());val radius=chartRect.width()/2f;val mx=width/2f+kotlin.math.cos(mid).toFloat()*radius;val my=height/2f+kotlin.math.sin(mid).toFloat()*radius;paint.style=Paint.Style.FILL;paint.color=0xFF172235.toInt();canvas.drawCircle(mx,my,dp(12).toFloat(),paint);label.textSize=dp(13).toFloat();canvas.drawText(categoryIcon(e.key),mx,my+dp(5).toFloat(),label);start+=sweep};paint.style=Paint.Style.FILL;paint.color=PANEL;val cx=width/2f;val cy=height/2f;canvas.drawCircle(cx,cy,dp(49).toFloat(),paint);label.textSize=dp(11).toFloat();canvas.drawText("TOTAL SPENT",cx,cy-dp(5),label);label.textSize=dp(17).toFloat();canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(17),label)}
+ override fun onDraw(canvas:Canvas){super.onDraw(canvas);val total=values.values.sum();if(total<=0)return;val size=minOf(width,height).toFloat();val d=dp(18).toFloat();chartRect=RectF((width-size)/2+d,(height-size)/2+d,(width+size)/2-d,(height+size)/2-d);var start=-90f;val stroke=dp(30).toFloat();values.entries.forEachIndexed{i,e->paint.color=COLORS[i%COLORS.size];paint.style=Paint.Style.STROKE;paint.strokeWidth=stroke;paint.strokeCap=if(STYLE_INDEX in listOf(1,2,3,6))Paint.Cap.ROUND else Paint.Cap.BUTT;val sweep=(e.value/total*360).toFloat();canvas.drawArc(chartRect,start+2f,(sweep-4f).coerceAtLeast(1f),false,paint);val mid=Math.toRadians((start+sweep/2).toDouble());val radius=chartRect.width()/2f;val mx=width/2f+kotlin.math.cos(mid).toFloat()*radius;val my=height/2f+kotlin.math.sin(mid).toFloat()*radius;paint.style=Paint.Style.FILL;paint.color=if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFF071018.toInt() else PANEL;canvas.drawCircle(mx,my,dp(if(STYLE_INDEX==9)9 else 12).toFloat(),paint);label.textSize=dp(13).toFloat();canvas.drawText(categoryIcon(e.key),mx,my+dp(5).toFloat(),label);start+=sweep};paint.style=Paint.Style.FILL;paint.color=PANEL;val cx=width/2f;val cy=height/2f;canvas.drawCircle(cx,cy,dp(49).toFloat(),paint);label.color=TEXT_PRIMARY;label.textSize=dp(11).toFloat();canvas.drawText("TOTAL SPENT",cx,cy-dp(5),label);label.textSize=dp(17).toFloat();canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(17),label)}
  override fun onTouchEvent(event:android.view.MotionEvent):Boolean{if(event.action==android.view.MotionEvent.ACTION_UP){val cx=width/2f;val cy=height/2f;var angle=Math.toDegrees(kotlin.math.atan2((event.y-cy).toDouble(),(event.x-cx).toDouble())).toFloat()+90f;if(angle<0)angle+=360f;val total=values.values.sum();var acc=0f;values.entries.forEach{val sweep=(it.value/total*360).toFloat();if(angle>=acc&&angle<acc+sweep){onSelect(it.key);performClick();return true};acc+=sweep}};return true}
  override fun performClick():Boolean{super.performClick();return true}
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
