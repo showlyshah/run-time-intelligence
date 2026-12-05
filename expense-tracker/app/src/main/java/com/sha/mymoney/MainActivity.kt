@@ -174,8 +174,13 @@ private class LiquidGlassDrawable(
   paint.style=Paint.Style.FILL;paint.shader=null;paint.color=0x18000000
   canvas.drawRoundRect(RectF(rect.left,rect.top+3*density,rect.right,rect.bottom+3*density),r,r,paint)
   paint.color=fill;canvas.drawRoundRect(rect,r,r,paint)
-  paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(0x48FFFFFF,Color.argb(if(prominent)52 else 30,Color.red(accent),Color.green(accent),Color.blue(accent)),0x10000000),floatArrayOf(0f,0.52f,1f),Shader.TileMode.CLAMP)
+  // Milky diffusion layer: keeps the backdrop visible while softening contrast like frosted glass.
+  paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,
+   intArrayOf(if(prominent)0x64FFFFFF else 0x50FFFFFF,Color.argb(if(prominent)58 else 42,Color.red(accent),Color.green(accent),Color.blue(accent)),0x26000000),
+   floatArrayOf(0f,0.54f,1f),Shader.TileMode.CLAMP)
   canvas.drawRoundRect(rect,r,r,paint);paint.shader=null
+  paint.color=if(darkThemeActive)0x18FFFFFF else 0x28FFFFFF
+  canvas.drawRoundRect(rect,r,r,paint)
   val save=canvas.save();canvas.clipPath(Path().apply{addRoundRect(rect,r,r,Path.Direction.CW)})
   val glow=RectF(rect.left-rect.width()*0.12f,rect.top-rect.height()*0.55f,rect.right+rect.width()*0.12f,rect.top+rect.height()*0.52f)
   paint.shader=RadialGradient(rect.left+rect.width()*0.28f,rect.top,rect.width()*0.82f,intArrayOf(0x38FFFFFF,0x10FFFFFF,0x00000000),null,Shader.TileMode.CLAMP)
@@ -299,8 +304,8 @@ class MainActivity:Activity(){
   val sets=listOf(listOf("▦","◔","◎","▤","◇","▣"),listOf("◫","◌","◉","▱","◇","▤"),listOf("◈","◉","✧","⌁","◌","◍"),listOf("◉","◍","◎","◌","◇","▣"),listOf("▦","▤","▥","▧","▨","▩"),listOf("■","◆","▲","●","✚","⬟"),listOf("⬟","●","✿","▰","⬢","✦"),listOf("▣","◉","▤","▥","▧","▦"),listOf("⌬","◉","⌖","▤","⟐","▣"),listOf("□","○","△","≡","◇","—"),listOf("✦","◈","⌘","◉","✧","⬡"),listOf("◉","▦","◌","◈","☼","▤"),listOf("▣","◉","▥","▤","◇","☰"))
   return sets[STYLE_INDEX.coerceIn(0,12)][index.coerceIn(0,5)]
  }
- private fun liquidGlass(radius:Float):android.graphics.drawable.Drawable=LiquidGlassDrawable(if(darkThemeActive)0xA9233047.toInt() else 0xBFFFFFFF.toInt(),GOLD,dp(radius.toInt()).toFloat(),resources.displayMetrics.density)
- private fun liquidGlassAction(radius:Float):android.graphics.drawable.Drawable=LiquidGlassDrawable(if(darkThemeActive)0xC8325B7D.toInt() else 0xC8FFFFFF.toInt(),GOLD,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,true)
+ private fun liquidGlass(radius:Float):android.graphics.drawable.Drawable=LiquidGlassDrawable(if(darkThemeActive)0x70202F43.toInt() else 0x78FFFFFF.toInt(),GOLD,dp(radius.toInt()).toFloat(),resources.displayMetrics.density)
+ private fun liquidGlassAction(radius:Float):android.graphics.drawable.Drawable=LiquidGlassDrawable(if(darkThemeActive)0x92324E69.toInt() else 0x9CFFFFFF.toInt(),GOLD,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,true)
  private fun liquidGlassBackdrop():android.graphics.drawable.Drawable=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(if(darkThemeActive)0xFF101827.toInt() else 0xFFEAF1FA.toInt(),if(darkThemeActive)0xFF17263A.toInt() else 0xFFDCE8F6.toInt(),if(darkThemeActive)0xFF111B2A.toInt() else 0xFFF5F8FC.toInt()))
  private fun neoSurface(radius:Float=22f):android.graphics.drawable.Drawable=NeumorphicSurfaceDrawable(PANEL,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoDarkShadow)
  private fun neoPressed(radius:Float=18f):android.graphics.drawable.Drawable=NeumorphicPressedDrawable(neoPressedFill,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoEdge)
@@ -457,7 +462,7 @@ class MainActivity:Activity(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
   for(index in 0..5){
    val glyph=navGlyph(index)
-   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)selectionDrawable(GOLD,18f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index){if(STYLE_INDEX==2)liquidGlassAction(18f)else selectionDrawable(GOLD,18f)}else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
    item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
