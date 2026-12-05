@@ -261,7 +261,8 @@ class MainActivity:Activity(){
   window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or if(dark)0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
- private fun text(s:String,size:Float=15f,color:Int=TEXT_PRIMARY):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=when(STYLE_INDEX){5->Typeface.create("sans-serif-black",Typeface.BOLD);7->Typeface.create("serif",Typeface.NORMAL);8->Typeface.create("monospace",Typeface.NORMAL);9->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);10->Typeface.create("sans-serif-rounded",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);11->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);12->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);else->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL)}}
+ private fun tintGlass(surface:Int,accent:Int,amount:Float,alpha:Int=Color.alpha(surface)):Int=Color.argb(alpha,(Color.red(surface)*(1f-amount)+Color.red(accent)*amount).toInt(),(Color.green(surface)*(1f-amount)+Color.green(accent)*amount).toInt(),(Color.blue(surface)*(1f-amount)+Color.blue(accent)*amount).toInt())
+ private fun text(s:String,size:Float=15f,color:Int=TEXT_PRIMARY):TextView=TextView(this).apply{text=s;textSize=if(STYLE_INDEX==12&&size>=19f)size+2f else size;setTextColor(color);setPadding(dp(if(STYLE_INDEX==12)14 else 12),dp(if(STYLE_INDEX==12)11 else 9),dp(if(STYLE_INDEX==12)14 else 12),dp(if(STYLE_INDEX==12)11 else 9));typeface=when(STYLE_INDEX){5->Typeface.create("sans-serif-black",Typeface.BOLD);7->Typeface.create("serif",Typeface.NORMAL);8->Typeface.create("monospace",Typeface.NORMAL);9->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);10->Typeface.create("sans-serif-rounded",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);11->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);12->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);else->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL)}}
  private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(if(STYLE_INDEX==5)0 else if(STYLE_INDEX==9)2 else radius.toInt()).toFloat();setStroke(dp(if(STYLE_INDEX==5)2 else 1),if(stroke!=0)stroke else BORDER)}
  private fun selectionDrawable(accent:Int,radius:Float):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(Color.argb(26,Color.red(accent),Color.green(accent),Color.blue(accent)));cornerRadius=dp(radius.toInt()).toFloat();setStroke(dp(2),Color.argb(220,Color.red(accent),Color.green(accent),Color.blue(accent)))}
  private fun navGlyph(index:Int):String{
@@ -276,7 +277,7 @@ class MainActivity:Activity(){
   return when(STYLE_INDEX){
    3->neoSurface(radius)
    1->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xCC314B69.toInt(),0xAA172B45.toInt())).apply{cornerRadius=r;setStroke(dp(1),0x88D9F1FF.toInt())}
-   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xEE28709A.toInt(),0xCC102C4C.toInt(),0xEE10243A.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xAA9DF4FF.toInt())}
+   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(tintGlass(0xEE174064.toInt(),GOLD,0.48f,0xE8),tintGlass(0xCC102C4C.toInt(),GOLD,0.36f,0xD8),tintGlass(0xEE10243A.toInt(),GOLD,0.28f,0xE8))).apply{cornerRadius=r;setStroke(dp(1),Color.argb(185,Color.red(GOLD)*3/4+64,Color.green(GOLD)*3/4+64,Color.blue(GOLD)*3/4+64));setGradientType(android.graphics.drawable.GradientDrawable.LINEAR_GRADIENT)}
    5->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
    6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFFEFF.toInt(),0xFFF3DDF2.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE4CBE8.toInt())}   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF596674.toInt(),0xFF303943.toInt(),0xFF4B5662.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF788794.toInt())}
    8->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),GOLD)}
@@ -292,7 +293,7 @@ class MainActivity:Activity(){
    3->neoSurface(radius)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(GOLD);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
    8->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF15202A.toInt());cornerRadius=r;setStroke(dp(1),GOLD)}
-   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFB6F7FF.toInt(),GOLD,0xFF24658B.toInt())).apply{cornerRadius=r;setStroke(dp(1),Color.WHITE)}
+   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(tintGlass(0xFFB6F7FF.toInt(),GOLD,0.22f),GOLD,tintGlass(0xFF24658B.toInt(),GOLD,0.38f))).apply{cornerRadius=r;setStroke(dp(1),0xDFFFFFFF.toInt())}
    7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF798895.toInt(),0xFF414C57.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF9AA7B1.toInt())}
    6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFE4F2.toInt(),0xFFECCCF0.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE0C1E5.toInt())}
    10->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFB99BFF.toInt(),GOLD,0xFF34245F.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFD9C8FF.toInt())}
@@ -332,7 +333,7 @@ class MainActivity:Activity(){
  private fun inputField():EditText=EditText(this).apply{
   val style=STYLE_INDEX.coerceIn(0,12)
   setHintTextColor(MUTED)
-  setTextColor(if(style==5||style==8||style==10||style==11)Color.WHITE else if(style==2)0xFF08283A.toInt() else TEXT_PRIMARY)
+  setTextColor(if(style==2||style==5||style==8||style==10||style==11)Color.WHITE else TEXT_PRIMARY)
   textSize=14f
   typeface=Typeface.create(if(style==8)"monospace" else "sans-serif",if(style==5)Typeface.BOLD else Typeface.NORMAL)
   setPadding(dp(14),dp(11),dp(14),dp(11))
@@ -343,7 +344,7 @@ class MainActivity:Activity(){
   background=when(style){
    0->rounded(PANEL,14f)
    1->rounded(0xAA1B344A.toInt(),18f)
-   2->rounded(Color.argb(225,Color.red(GOLD)*3/5+Color.red(BG)*2/5,Color.green(GOLD)*3/5+Color.green(BG)*2/5,Color.blue(GOLD)*3/5+Color.blue(BG)*2/5),20f,0xAAFFFFFF.toInt())
+   2->rounded(tintGlass(PANEL,GOLD,0.48f,0xE2),20f,0xAAFFFFFF.toInt())
    3->surfaceDrawable(16f)
    4->rounded(PANEL,12f)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF101010.toInt());setCornerRadius(0f);setStroke(dp(3),GOLD)}
@@ -412,7 +413,7 @@ class MainActivity:Activity(){
    val glyph=navGlyph(index)
    val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)selectionDrawable(GOLD,18f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
-   item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
+   item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
   }
   nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
