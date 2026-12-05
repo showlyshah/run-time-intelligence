@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -43,7 +44,9 @@ fun createLiquidGlassComposeHost(
     selectedIndex: Int,
     accentColor: Int,
     darkTheme: Boolean,
-    onTabSelected: (Int) -> Unit
+    isAbout: Boolean,
+    onTabSelected: (Int) -> Unit,
+    onAboutClick: () -> Unit
 ): ComposeView = ComposeView(context).apply {
     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
     setContent {
@@ -52,7 +55,9 @@ fun createLiquidGlassComposeHost(
             selectedIndex = selectedIndex,
             accent = Color(accentColor),
             darkTheme = darkTheme,
-            onTabSelected = onTabSelected
+            isAbout = isAbout,
+            onTabSelected = onTabSelected,
+            onAboutClick = onAboutClick
         )
     }
 }
@@ -63,13 +68,23 @@ private fun LiquidGlassComposeRoot(
     selectedIndex: Int,
     accent: Color,
     darkTheme: Boolean,
-    onTabSelected: (Int) -> Unit
+    isAbout: Boolean,
+    onTabSelected: (Int) -> Unit,
+    onAboutClick: () -> Unit
 ) {
     val backdrop = rememberLayerBackdrop()
     Box(Modifier.fillMaxSize()) {
         AndroidView(
             factory = { legacyContent },
             modifier = Modifier.fillMaxSize().layerBackdrop(backdrop)
+        )
+        LiquidGlassComposeHeader(
+            backdrop = backdrop,
+            accent = accent,
+            darkTheme = darkTheme,
+            isAbout = isAbout,
+            onClick = onAboutClick,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)
         )
         LiquidGlassComposeNavigation(
             backdrop = backdrop,
@@ -81,6 +96,46 @@ private fun LiquidGlassComposeRoot(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(start = 12.dp, end = 12.dp, bottom = 18.dp)
+        )
+    }
+}
+
+
+@Composable
+private fun LiquidGlassComposeHeader(
+    backdrop: com.kyant.backdrop.Backdrop,
+    accent: Color,
+    darkTheme: Boolean,
+    isAbout: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val surface = if (darkTheme) Color(0xCC172338) else Color(0xCCF8FBFF)
+    Row(
+        modifier = modifier
+            .height(54.dp)
+            .drawBackdrop(
+                backdrop = backdrop,
+                shape = { RoundedCornerShape(24.dp) },
+                effects = {
+                    vibrancy()
+                    blur(16.dp.toPx())
+                    lens(16.dp.toPx(), 24.dp.toPx(), chromaticAberration = true)
+                },
+                onDrawSurface = { drawRect(surface) }
+            )
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BasicText(
+            text = "LoganTech",
+            style = TextStyle(color = if (darkTheme) Color.White else Color(0xFF17263A), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+        BasicText(
+            text = if (isAbout) "← BACK" else "ⓘ ABOUT",
+            modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
+            style = TextStyle(color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         )
     }
 }
