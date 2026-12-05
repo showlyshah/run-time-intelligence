@@ -862,7 +862,7 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
    paint.color=color
    canvas.drawPath(wedgePath(cx,cy,ringOuter,ringInner,angle,sweep),paint)
    // Fine white separators keep neighbouring wedges visually distinct.
-   paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(1.5f).toFloat();paint.color=Color.argb(235,255,255,255)
+   paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(2).toFloat();paint.color=Color.argb(235,255,255,255)
    val startRad=Math.toRadians(angle.toDouble())
    val endRad=Math.toRadians((angle+sweep).toDouble())
    canvas.drawLine(cx+kotlin.math.cos(startRad).toFloat()*ringInner,cy+kotlin.math.sin(startRad).toFloat()*ringInner,cx+kotlin.math.cos(startRad).toFloat()*ringOuter,cy+kotlin.math.sin(startRad).toFloat()*ringOuter,paint)
