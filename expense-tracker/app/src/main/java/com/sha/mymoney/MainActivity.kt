@@ -319,6 +319,41 @@ class MainActivity:Activity(){
    false
   }
  }
+ private fun inputField():EditText=EditText(this).apply{
+  val style=STYLE_INDEX.coerceIn(0,9)
+  hintTextColor=MUTED
+  setTextColor(if(style==5||style==8)Color.WHITE else TEXT_PRIMARY)
+  textSize=14f
+  typeface=Typeface.create(if(style==8)"monospace" else "sans-serif",if(style==5)Typeface.BOLD else Typeface.NORMAL)
+  setPadding(dp(14),dp(11),dp(14),dp(11))
+  background=when(style){
+   0->rounded(PANEL,14f)
+   1->rounded(0xAA1B344A.toInt(),18f)
+   2->rounded(0xCCB8E7F4.toInt(),20f)
+   3->surfaceDrawable(16f)
+   4->rounded(PANEL,12f)
+   5->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF101010.toInt());setCornerRadius(0f);setStroke(dp(3),GOLD)}
+   6->rounded(0xFFE8E2F2.toInt(),22f)
+   7->surfaceDrawable(10f)
+   8->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF06121B.toInt());setCornerRadius(dp(5).toFloat());setStroke(dp(2),0xFF00F5FF.toInt())}
+   else->android.graphics.drawable.GradientDrawable().apply{setColor(if(BG==Color.WHITE)Color.WHITE else PANEL);setCornerRadius(dp(2).toFloat());setStroke(dp(1),BORDER)}
+  }
+  if(style==3||style==6||style==7)elevation=dp(if(style==6)4 else 2).toFloat() else elevation=0f
+  if(style==8)setHintTextColor(0xFF65AEB8.toInt())
+ }
+ private fun applyConsistentSpacing(group:LinearLayout){
+  for(i in 0 until group.childCount){
+   val child=group.getChildAt(i)
+   val lp=child.layoutParams
+   if(lp is android.view.ViewGroup.MarginLayoutParams){
+    val horizontal=dp(3);val vertical=dp(4)
+    lp.leftMargin=maxOf(lp.leftMargin,horizontal);lp.rightMargin=maxOf(lp.rightMargin,horizontal)
+    lp.topMargin=maxOf(lp.topMargin,vertical);lp.bottomMargin=maxOf(lp.bottomMargin,vertical)
+    child.layoutParams=lp
+   }
+   if(child is LinearLayout)applyConsistentSpacing(child)
+  }
+ }
  private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2)0xFF06243A.toInt() else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=android.graphics.drawable.InsetDrawable(actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f}),0,dp(5),0,dp(5));elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
  private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(if(STYLE_INDEX==4)16 else 18),dp(16),dp(if(STYLE_INDEX==4)16 else 18),dp(16));background=surfaceDrawable(when(STYLE_INDEX){5->0f;6->30f;9->2f;else->24f});elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();7->dp(4).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
@@ -365,6 +400,7 @@ class MainActivity:Activity(){
   }
   nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
   root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
+  applyConsistentSpacing(content)
   setContentView(root)
   root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f;root.scaleX=if(STYLE_INDEX==2)0.985f else 1f;root.scaleY=if(STYLE_INDEX==2)0.985f else 1f
   val entrance=root.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(when(STYLE_INDEX){2,6->280;5,8->90;9->120;else->180}).setInterpolator(when(STYLE_INDEX){2,6->android.view.animation.OvershootInterpolator(1.15f);5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()});entrance.start()
@@ -526,7 +562,7 @@ class MainActivity:Activity(){
   if(prefs.getString("backup_state","")=="retrying")backupStatus.addView(text("Backup will retry automatically. Your data remains on this device.",11f,0xFFFFB86B.toInt()))
   c.addView(backupStatus)
   c.addView(text("Recent transactions",19f,GOLD))
-  val search=EditText(this).apply{hint="Search title, category, account or date";setSingleLine(true);textSize=14f;setTextColor(if(darkThemeActive)Color.WHITE else 0xFF172033.toInt());setHintTextColor(MUTED);setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(PANEL,14f)}
+  val search=inputField().apply{hint="Search title, category, account or date";setSingleLine(true);textSize=14f;setTextColor(if(darkThemeActive)Color.WHITE else 0xFF172033.toInt());setHintTextColor(MUTED);setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(PANEL,14f)}
   c.addView(search)
   val listHost=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   c.addView(listHost)
@@ -553,13 +589,13 @@ class MainActivity:Activity(){
   }
  }
  private fun editTransaction(old:Tx?,defaultKind:String="Expense"){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)}
-  val title=EditText(this).apply{hint="Description";setText(old?.title?:"")}
-  val amount=EditText(this).apply{hint="Amount";inputType=8194;setText(if(old==null)"" else old.amount.toString())}
+  val title=inputField().apply{hint="Description";setText(old?.title?:"")}
+  val amount=inputField().apply{hint="Amount";inputType=8194;setText(if(old==null)"" else old.amount.toString())}
   val kind=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Expense","Income"));setSelection(if((old?.kind?:defaultKind)=="Income")1 else 0)}
   val cats=store.categories().ifEmpty{listOf("Other")}; val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))}
   val accs=store.accounts().map{it.name}.ifEmpty{listOf("Cash")}
   val account=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,accs);setSelection(accs.indexOf(old?.account).coerceAtLeast(0))}
-  val date=EditText(this).apply{hint="Date (YYYY-MM-DD)";setText(old?.date?:dateNow())}
+  val date=inputField().apply{hint="Date (YYYY-MM-DD)";setText(old?.date?:dateNow())}
   box.addView(title);box.addView(amount);box.addView(kind);box.addView(cat);box.addView(account);box.addView(date)
   AlertDialog.Builder(this).setTitle(if(old==null)"New transaction" else "Edit transaction").setView(box).setPositiveButton("Save"){_,_->val a=amount.text.toString().toDoubleOrNull();val d=date.text.toString();if(a!=null&&a>0&&validDate(d)){store.save(Tx(old?.id?:0L,title.text.toString().ifBlank{cat.selectedItem.toString()},a,kind.selectedItem.toString(),cat.selectedItem.toString(),d,account.selectedItem.toString()));show()}else Toast.makeText(this,"Enter a valid amount and date (YYYY-MM-DD)",Toast.LENGTH_LONG).show()}.setNegativeButton("Cancel",null).show()
  }
@@ -601,11 +637,11 @@ class MainActivity:Activity(){
  }
  private fun billDialog(old:Bill?){
   val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)}
-  val title=EditText(this).apply{hint="Bill name (e.g. Electricity)";setText(old?.title?:"")}
-  val amount=EditText(this).apply{hint="Amount (₹)";inputType=8194;setText(old?.amount?.toString()?:"")}
+  val title=inputField().apply{hint="Bill name (e.g. Electricity)";setText(old?.title?:"")}
+  val amount=inputField().apply{hint="Amount (₹)";inputType=8194;setText(old?.amount?.toString()?:"")}
   val cats=store.categories().filter{it!="Salary"}.ifEmpty{listOf("Bills")}
   val category=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category?:"Bills").coerceAtLeast(0))}
-  val due=EditText(this).apply{hint="Next due date (YYYY-MM-DD)";setText(old?.dueDate?:dateNow())}
+  val due=inputField().apply{hint="Next due date (YYYY-MM-DD)";setText(old?.dueDate?:dateNow())}
   val frequency=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("One-time","Weekly","Monthly","Yearly"));setSelection(listOf("One-time","Weekly","Monthly","Yearly").indexOf(old?.frequency?:"Monthly").coerceAtLeast(0))}
   val accounts=store.accounts().map{it.name}.ifEmpty{listOf("Cash")}
   val account=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,accounts);setSelection(accounts.indexOf(old?.account?:"Cash").coerceAtLeast(0))}
@@ -630,10 +666,10 @@ class MainActivity:Activity(){
  private fun analysis(c:LinearLayout){c.addView(text("📊  Spending insights",22f,GOLD));val r=LinearLayout(this);listOf("Day","Week","Month","Year").forEach{val b=button(it){period=it;show()};b.textSize=11f;r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)})};c.addView(r);val data=filtered().filter{it.kind=="Expense"};val total=data.sumOf{it.amount};val summary=panel();summary.addView(text("TOTAL SPENDING",11f,MUTED));summary.addView(text(money(total),29f,GOLD));summary.addView(text(period+" overview  •  "+data.size+" transactions",12f,MUTED));c.addView(summary);val grouped=data.groupBy{it.category}.mapValues{e->e.value.sumOf{it.amount}}.toList().sortedByDescending{it.second};if(grouped.isEmpty())c.addView(text("🌱  No expenses in this period yet. Add a transaction to see your chart."))else{val chart=PieView(this,grouped.toMap()){selected->val txs=data.filter{it.category==selected};AlertDialog.Builder(this).setTitle(categoryIcon(selected)+"  "+selected).setItems(txs.map{it.date+"  "+it.title+"  "+money(it.amount)}.toTypedArray(),null).setPositiveButton("Close",null).show()};c.addView(chart,LinearLayout.LayoutParams(-1,dp(260)));c.addView(text("CATEGORY BREAKDOWN",12f,MUTED));grouped.forEachIndexed{i,e->val p=panel();p.orientation=LinearLayout.HORIZONTAL;p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(e.first),23f));val details=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};details.addView(text(e.first,15f,COLORS[i%COLORS.size]));details.addView(text(((e.second/total)*100).toInt().toString()+"% of spending",11f,MUTED));p.addView(details,LinearLayout.LayoutParams(0,-2,1f));p.addView(text(money(e.second),14f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()));p.setOnClickListener{chart.performClick()};c.addView(p)}}}
  private fun budgetsPage(c:LinearLayout){c.addView(text("Budgets",22f,GOLD));c.addView(button("+ Set / update budget"){budgetDialog(null)});val list=store.all();val categoryIndexes=store.categories().withIndex().associate{it.value to it.index};store.budgets().forEach{b->val spent=list.filter{it.kind=="Expense"&&it.category==b.category&&inBudgetPeriod(it.date,b.period)}.sumOf{it.amount};val pct=if(b.amount>0)(spent/b.amount*100).toInt() else 0;val p=panel();p.addView(text(categoryIcon(b.category)+"  "+b.category+" • "+b.period,17f,COLORS[(categoryIndexes[b.category]?:0)%COLORS.size]));p.addView(text(money(spent)+" spent of "+money(b.amount),14f));val bar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{max=100;progress=pct.coerceIn(0,100);progressTintList=android.content.res.ColorStateList.valueOf(if(pct>=100)0xFFE58B7D.toInt() else if(pct>=80)0xFFFFB86B.toInt() else GOLD)};p.addView(bar,LinearLayout.LayoutParams(-1,dp(12)));p.addView(text(if(pct>=100)"⚠ Budget exceeded" else if(pct>=80)"⚠ $pct% used • getting close" else "$pct% used",12f,if(pct>=100)0xFFE58B7D.toInt() else MUTED));p.setOnClickListener{budgetDialog(b)};p.setOnLongClickListener{AlertDialog.Builder(this).setMessage("Delete this budget?").setPositiveButton("Delete"){_,_->store.deleteBudget(b.id);show()}.setNegativeButton("Cancel",null).show();true};c.addView(p)};if(store.budgets().isEmpty())c.addView(text("Create a category budget and track spending against it."))}
  private fun inBudgetPeriod(date:String,p:String):Boolean=matchesPeriod(date,p)
- private fun budgetDialog(old:Budget?){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val cats=store.categories().filter{it!="Salary"}.ifEmpty{listOf("Other")};val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))};val amount=EditText(this).apply{hint="Budget amount";inputType=8194;setText(old?.amount?.toString()?:"")};val period=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Month","Week","Year"));setSelection(listOf("Month","Week","Year").indexOf(old?.period?: "Month"))};box.addView(cat);box.addView(amount);box.addView(period);AlertDialog.Builder(this).setTitle("Category budget").setView(box).setPositiveButton("Save"){_,_->val v=amount.text.toString().toDoubleOrNull();if(v!=null&&v>0){store.saveBudget(old?.id?:0L,cat.selectedItem.toString(),v,period.selectedItem.toString());show()}else Toast.makeText(this,"Enter a valid budget",Toast.LENGTH_SHORT).show()}.setNegativeButton("Cancel",null).show()}
+ private fun budgetDialog(old:Budget?){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val cats=store.categories().filter{it!="Salary"}.ifEmpty{listOf("Other")};val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))};val amount=inputField().apply{hint="Budget amount";inputType=8194;setText(old?.amount?.toString()?:"")};val period=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Month","Week","Year"));setSelection(listOf("Month","Week","Year").indexOf(old?.period?: "Month"))};box.addView(cat);box.addView(amount);box.addView(period);AlertDialog.Builder(this).setTitle("Category budget").setView(box).setPositiveButton("Save"){_,_->val v=amount.text.toString().toDoubleOrNull();if(v!=null&&v>0){store.saveBudget(old?.id?:0L,cat.selectedItem.toString(),v,period.selectedItem.toString());show()}else Toast.makeText(this,"Enter a valid budget",Toast.LENGTH_SHORT).show()}.setNegativeButton("Cancel",null).show()}
  private fun accountsPage(c:LinearLayout){c.addView(text("Accounts",22f,GOLD));c.addView(button("+ Add account"){accountDialog(null)});val txByAccount=store.all().groupBy{it.account};store.accounts().forEach{a->val rows=txByAccount[a.name].orEmpty();val balance=a.opening+rows.filter{it.kind=="Income"}.sumOf{it.amount}-rows.filter{it.kind=="Expense"}.sumOf{it.amount};val p=panel();p.addView(text(categoryIcon(a.name)+"  "+a.name,17f,GOLD));p.addView(text("Current balance  "+money(balance),15f,GOLD));p.addView(text("Opening balance  "+money(a.opening),12f,MUTED));p.setOnClickListener{accountDialog(a)};p.setOnLongClickListener{if(a.name=="Cash"){Toast.makeText(this,"The default Cash account cannot be deleted",Toast.LENGTH_SHORT).show()}else AlertDialog.Builder(this).setMessage("Delete account? Existing transactions will remain but be assigned to Cash.").setPositiveButton("Delete"){_,_->store.all().filter{it.account==a.name}.forEach{store.save(it.copy(account="Cash"))};store.bills().filter{it.account==a.name}.forEach{store.saveBill(it.copy(account="Cash"))};store.deleteAccount(a.id);show()}.setNegativeButton("Cancel",null).show();true};c.addView(p)}}
- private fun accountDialog(old:Account?){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val name=EditText(this).apply{hint="Account name";setText(old?.name?:"")};val opening=EditText(this).apply{hint="Opening balance";inputType=8194;setText(old?.opening?.toString()?:"0")};box.addView(name);box.addView(opening);AlertDialog.Builder(this).setTitle(if(old==null)"New account" else "Edit account").setView(box).setPositiveButton("Save"){_,_->val v=opening.text.toString().toDoubleOrNull();if(name.text.isNotBlank()&&v!=null){store.saveAccount(old?.id?:0L,name.text.toString().trim(),v);show()}else Toast.makeText(this,"Enter account name and valid balance",Toast.LENGTH_SHORT).show()}.setNegativeButton("Cancel",null).show()}
- private fun categoriesPage(c:LinearLayout){c.addView(text("Categories",22f,GOLD));c.addView(button("+ Add category"){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val e=EditText(this).apply{hint="Category name"};val emoji=EditText(this).apply{hint="Emoji icon (e.g. 🧘 🍕 🐶)";setSingleLine(true);textSize=22f};box.addView(e);box.addView(emoji);AlertDialog.Builder(this).setTitle("New category").setMessage("Choose an emoji to use across transaction lists, category lists and charts.").setView(box).setPositiveButton("Add"){_,_->if(e.text.isNotBlank()){store.addCategory(e.text.toString().trim(),emoji.text.toString().trim());show()}}.setNegativeButton("Cancel",null).show()});val categoryNames=store.categories();categoryNames.forEachIndexed{index,n->val p=panel();p.orientation=LinearLayout.HORIZONTAL;p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(n),24f));p.addView(text(n,16f,COLORS[index%COLORS.size]),LinearLayout.LayoutParams(0,-2,1f));p.addView(text("⋮",20f,MUTED));p.setOnLongClickListener{AlertDialog.Builder(this).setMessage("Delete category $n? Existing transactions keep this category label.").setPositiveButton("Delete"){_,_->store.deleteCategory(n);show()}.setNegativeButton("Cancel",null).show();true};c.addView(p)}}
+ private fun accountDialog(old:Account?){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val name=inputField().apply{hint="Account name";setText(old?.name?:"")};val opening=inputField().apply{hint="Opening balance";inputType=8194;setText(old?.opening?.toString()?:"0")};box.addView(name);box.addView(opening);AlertDialog.Builder(this).setTitle(if(old==null)"New account" else "Edit account").setView(box).setPositiveButton("Save"){_,_->val v=opening.text.toString().toDoubleOrNull();if(name.text.isNotBlank()&&v!=null){store.saveAccount(old?.id?:0L,name.text.toString().trim(),v);show()}else Toast.makeText(this,"Enter account name and valid balance",Toast.LENGTH_SHORT).show()}.setNegativeButton("Cancel",null).show()}
+ private fun categoriesPage(c:LinearLayout){c.addView(text("Categories",22f,GOLD));c.addView(button("+ Add category"){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val e=inputField().apply{hint="Category name"};val emoji=inputField().apply{hint="Emoji icon (e.g. 🧘 🍕 🐶)";setSingleLine(true);textSize=22f};box.addView(e);box.addView(emoji);AlertDialog.Builder(this).setTitle("New category").setMessage("Choose an emoji to use across transaction lists, category lists and charts.").setView(box).setPositiveButton("Add"){_,_->if(e.text.isNotBlank()){store.addCategory(e.text.toString().trim(),emoji.text.toString().trim());show()}}.setNegativeButton("Cancel",null).show()});val categoryNames=store.categories();categoryNames.forEachIndexed{index,n->val p=panel();p.orientation=LinearLayout.HORIZONTAL;p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(n),24f));p.addView(text(n,16f,COLORS[index%COLORS.size]),LinearLayout.LayoutParams(0,-2,1f));p.addView(text("⋮",20f,MUTED));p.setOnLongClickListener{AlertDialog.Builder(this).setMessage("Delete category $n? Existing transactions keep this category label.").setPositiveButton("Delete"){_,_->store.deleteCategory(n);show()}.setNegativeButton("Cancel",null).show();true};c.addView(p)}}
 
  private fun exportDialog(){
   val options=arrayOf("Export Excel-compatible spreadsheet (CSV)","Save PDF summary","Save CSV transaction report","Save FULL restore backup (JSON)","Import spreadsheet / backup","Import & export history","Share summary to Google Keep / Notes")
@@ -783,61 +819,121 @@ class MainActivity:Activity(){
 }
 class PieView(ctx:android.content.Context,private val values:Map<String,Double>,private val onSelect:(String)->Unit):View(ctx){
  private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
- private val label=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;textAlign=Paint.Align.CENTER;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)}
- private var chartRect=RectF()
+ private val label=Paint(Paint.ANTI_ALIAS_FLAG).apply{textAlign=Paint.Align.CENTER;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)}
  private val density=resources.displayMetrics.density
  private fun dp(v:Int)=(v*density).toInt()
- override fun onAttachedToWindow(){super.onAttachedToWindow();alpha=0f;scaleX=if(STYLE_INDEX==2||STYLE_INDEX==6)0.88f else 0.96f;scaleY=scaleX;rotation=if(STYLE_INDEX==2) -3f else 0f;animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setDuration(when(STYLE_INDEX){2,6->420;5,8->120;else->260}).setInterpolator(when(STYLE_INDEX){2,6->android.view.animation.OvershootInterpolator(1.1f);5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()}).start()}
- override fun onDraw(canvas:Canvas){
-  super.onDraw(canvas);val total=values.values.sum();if(total<=0)return
-  val style=STYLE_INDEX.coerceIn(0,9);val size=minOf(width,height).toFloat();val inset=dp(22).toFloat()
-  chartRect=RectF((width-size)/2+inset,(height-size)/2+inset,(width+size)/2-inset,(height+size)/2-inset)
-  val cx=width/2f;val cy=height/2f;val radius=chartRect.width()/2f
-  val stroke=dp(when(style){0->34;1->38;2->40;3->32;4->0;5->0;6->44;7->34;8->24;else->14}).toFloat()
-  var start=-90f
-  values.entries.forEachIndexed{i,e->
-   val sweep=(e.value/total*360.0).toFloat().coerceAtLeast(0.5f);val gap=when(style){0->2.5f;1->1.8f;2->1f;3->2f;4,5->0f;6->1f;7->2f;8->2.5f;else->1.2f}
-   paint.color=COLORS[i%COLORS.size];paint.style=if(style==4||style==5)Paint.Style.FILL else Paint.Style.STROKE
-   paint.strokeWidth=stroke;paint.strokeCap=when(style){1,2,6->Paint.Cap.ROUND;else->Paint.Cap.BUTT}
-   if(style==1||style==2||style==6||style==8){paint.setShadowLayer(dp(if(style==8)12 else 7).toFloat(),0f,0f,Color.argb(if(style==8)210 else 100,Color.red(paint.color),Color.green(paint.color),Color.blue(paint.color)))}
-   if(style==3){paint.setShadowLayer(dp(5).toFloat(),dp(2).toFloat(),dp(2).toFloat(),0x66000000)}
-   if(style==7){paint.color=Color.argb(110,255,255,255);paint.strokeWidth=stroke+dp(5).toFloat();canvas.drawArc(chartRect,start+gap,start+sweep-gap,false,paint);paint.color=COLORS[i%COLORS.size];paint.strokeWidth=stroke}
-   canvas.drawArc(chartRect,start+gap/2f,(sweep-gap).coerceAtLeast(0.5f),style==4||style==5,paint)
-   paint.clearShadowLayer()
-   if(style==5){paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(3).toFloat();paint.color=Color.BLACK;canvas.drawArc(chartRect,start,sweep,true,paint)}
-   val mid=Math.toRadians((start+sweep/2f).toDouble())
-   val iconRadius=when(style){4,5->radius*0.61f;8->radius*0.77f;else->radius-stroke*0.5f}
-   val ix=cx+kotlin.math.cos(mid).toFloat()*iconRadius;val iy=cy+kotlin.math.sin(mid).toFloat()*iconRadius
-   val badge=dp(12).toFloat()
-   paint.style=Paint.Style.FILL;paint.color=when(style){5->Color.BLACK;8->0xFF071018.toInt();1,2->0xAA102B43.toInt();else->PANEL}
-   when(style){
-    5->canvas.drawRect(ix-badge,iy-badge,ix+badge,iy+badge,paint)
-    9->canvas.drawRect(ix-badge,iy-badge,ix+badge,iy+badge,paint)
-    6->canvas.drawRoundRect(RectF(ix-badge,iy-badge,ix+badge,iy+badge),badge,badge,paint)
-    else->canvas.drawCircle(ix,iy,badge,paint)
-   }
-   label.color=if(style==5)Color.WHITE else if(style==8)0xFFBFFFFF.toInt() else TEXT_PRIMARY
-   label.textSize=dp(12).toFloat();canvas.drawText(categoryIcon(e.key),ix,iy+dp(4).toFloat(),label)
-   start+=sweep
-  }
-  paint.clearShadowLayer();paint.style=Paint.Style.FILL
-  val hole=when(style){0->dp(47).toFloat();1->dp(45).toFloat();2->dp(49).toFloat();3->dp(50).toFloat();4->dp(38).toFloat();5->dp(34).toFloat();6->dp(46).toFloat();7->dp(48).toFloat();8->dp(42).toFloat();else->dp(54).toFloat()}
-  paint.color=when(style){1,2->0xEE18334D.toInt();5->Color.BLACK;8->0xFF071018.toInt();7->0xFF303943.toInt();else->PANEL}
-  canvas.drawCircle(cx,cy,hole,paint)
-  if(style==7){paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(2).toFloat();paint.color=0xFF9AA7B1.toInt();canvas.drawCircle(cx,cy,hole-dp(2),paint)}
-  if(style==8){paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(1).toFloat();paint.color=0xFF00F5FF.toInt();canvas.drawCircle(cx,cy,hole+dp(5),paint);for(k in 0 until 24){val a=Math.toRadians(k*15.0);val r1=hole+dp(8);val r2=hole+dp(if(k%3==0)14 else 10);paint.strokeWidth=dp(if(k%3==0)2 else 1).toFloat();canvas.drawLine(cx+kotlin.math.cos(a).toFloat()*r1,cy+kotlin.math.sin(a).toFloat()*r1,cx+kotlin.math.cos(a).toFloat()*r2,cy+kotlin.math.sin(a).toFloat()*r2,paint)}}
-  label.color=if(style==5||style==8)Color.WHITE else TEXT_PRIMARY
-  label.textSize=dp(when(style){5->10;8->9;9->10;else->11}).toFloat()
-  canvas.drawText(if(style==8)"TOTAL / INR" else "TOTAL SPENT",cx,cy-dp(5),label)
-  label.textSize=dp(when(style){5,8->15;9->16;else->18}).toFloat()
-  canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(17),label)
+ override fun onAttachedToWindow(){
+  super.onAttachedToWindow();alpha=0f
+  scaleX=if(STYLE_INDEX==2||STYLE_INDEX==6)0.88f else 0.96f;scaleY=scaleX
+  rotation=if(STYLE_INDEX==2)-3f else 0f
+  animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f)
+   .setDuration(when(STYLE_INDEX){2,6->420;5,8->120;else->260})
+   .setInterpolator(when(STYLE_INDEX){2,6->android.view.animation.OvershootInterpolator(1.1f);5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()}).start()
  }
- override fun onTouchEvent(event:android.view.MotionEvent):Boolean{
-  if(event.action==MotionEvent.ACTION_UP){val cx=width/2f;val cy=height/2f;var angle=Math.toDegrees(kotlin.math.atan2((event.y-cy).toDouble(),(event.x-cx).toDouble())).toFloat()+90f;if(angle<0)angle+=360f;val total=values.values.sum();var acc=0f;values.entries.forEach{entry->val sweep=(entry.value/total*360f).toFloat();if(angle>=acc&&angle<acc+sweep){onSelect(entry.key);performClick();return true};acc+=sweep}}
+ private fun drawWedge(canvas:Canvas,cx:Float,cy:Float,radius:Float,start:Float,sweep:Float,color:Int,gap:Float,style:Int){
+  val rect=RectF(cx-radius,cy-radius,cx+radius,cy+radius)
+  val path=Path()
+  path.moveTo(cx,cy);path.arcTo(rect,start+gap/2f,(sweep-gap).coerceAtLeast(0.8f),false);path.close()
+  paint.color=color;paint.style=Paint.Style.FILL;paint.clearShadowLayer()
+  when(style){
+   1,2,6,8->paint.setShadowLayer(dp(if(style==8)9 else 5).toFloat(),0f,dp(2).toFloat(),Color.argb(90,Color.red(color),Color.green(color),Color.blue(color)))
+   3->paint.setShadowLayer(dp(4).toFloat(),dp(2).toFloat(),dp(3).toFloat(),0x55000000)
+  }
+  canvas.drawPath(path,paint);paint.clearShadowLayer()
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(when(style){5->3;7->2;9->1;else->1}).toFloat()
+  paint.color=when(style){5->Color.BLACK;7->0xFFE5E9EC.toInt();8->0xFF00F5FF.toInt();9->BORDER;else->Color.argb(220,255,255,255)}
+  canvas.drawPath(path,paint);paint.style=Paint.Style.FILL
+ }
+ override fun onDraw(canvas:Canvas){
+  super.onDraw(canvas)
+  val entries=values.entries.filter{it.value>0};val total=entries.sumOf{it.value};if(total<=0||width<=0||height<=0)return
+  val style=STYLE_INDEX.coerceIn(0,9);val cx=width/2f;val cy=height/2f
+  val size=minOf(width,height).toFloat();val outer=size/2f-dp(18).toFloat()
+  val inner=when(style){0->outer*.47f;1->outer*.34f;2->outer*.39f;3->outer*.48f;4->outer*.37f;5->outer*.32f;6->outer*.43f;7->outer*.42f;8->outer*.43f;else->outer*.50f}
+  val colors=if(style==9)intArrayOf(0xFF202832.toInt(),0xFF53616D.toInt(),0xFF87939C.toInt(),0xFFB5BEC4.toInt()) else COLORS
+  // Each theme gets a distinct infographic treatment, while retaining the same category data and tap targets.
+  if(style==1||style==8){
+   val rings=if(style==8)3 else 2
+   for(ring in 0 until rings){
+    val radius=outer-ring*dp(if(style==8)12 else 10).toFloat()
+    var a=-90f
+    entries.forEachIndexed{i,e->
+     val sweep=(e.value/total*360.0).toFloat()
+     paint.color=colors[i%colors.size];paint.style=Paint.Style.STROKE
+     paint.strokeWidth=dp(if(style==8)8 else 10).toFloat()
+     paint.strokeCap=if(style==1)Paint.Cap.ROUND else Paint.Cap.BUTT
+     if(style==8)paint.setShadowLayer(dp(7).toFloat(),0f,0f,paint.color)
+     canvas.drawArc(RectF(cx-radius,cy-radius,cx+radius,cy+radius),a+1f,(sweep-2f).coerceAtLeast(0.5f),false,paint)
+     paint.clearShadowLayer();a+=sweep
+    }
+   }
+  }else{
+   var a=-90f
+   entries.forEachIndexed{i,e->
+    val sweep=(e.value/total*360.0).toFloat()
+    val explode=if(style==2)dp(5).toFloat() else 0f
+    val mid=Math.toRadians((a+sweep/2f).toDouble())
+    val ox=kotlin.math.cos(mid).toFloat()*explode;val oy=kotlin.math.sin(mid).toFloat()*explode
+    val r=outer-(if(style==3)dp(2) else 0)
+    drawWedge(canvas,cx+ox,cy+oy,r,a,sweep,colors[i%colors.size],when(style){0->3f;2->2f;3->1f;4->0.7f;5->1.5f;6->1f;7->2f;else->1f},style)
+    a+=sweep
+   }
+  }
+  // Secondary rings and radial dividers create the infographic / segmented-wheel look.
+  paint.style=Paint.Style.STROKE
+  when(style){
+   0->{paint.color=Color.WHITE;paint.strokeWidth=dp(3).toFloat();canvas.drawCircle(cx,cy,outer,paint);canvas.drawCircle(cx,cy,inner,paint)}
+   2->{paint.color=Color.argb(150,255,255,255);paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,outer+dp(4),paint)}
+   3->{paint.color=0x55FFFFFF;paint.strokeWidth=dp(3).toFloat();canvas.drawCircle(cx,cy,outer-dp(3),paint)}
+   4->{paint.color=TEXT_PRIMARY;paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,inner,paint)}
+   5->{paint.color=Color.BLACK;paint.strokeWidth=dp(4).toFloat();canvas.drawCircle(cx,cy,outer,paint);canvas.drawCircle(cx,cy,inner,paint)}
+   6->{paint.color=0x66FFFFFF;paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,outer,paint)}
+   7->{paint.color=0xFFB8C3CC.toInt();paint.strokeWidth=dp(4).toFloat();canvas.drawCircle(cx,cy,outer,paint);paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,inner,paint)}
+   9->{paint.color=BORDER;paint.strokeWidth=dp(1).toFloat();canvas.drawCircle(cx,cy,outer,paint);canvas.drawCircle(cx,cy,inner,paint)}
+  }
+  paint.style=Paint.Style.FILL
+  // Number/icon markers positioned in the middle of each radial segment.
+  var angle=-90f
+  entries.forEachIndexed{i,e->
+   val sweep=(e.value/total*360.0).toFloat();val mid=Math.toRadians((angle+sweep/2f).toDouble())
+   val markerRadius=if(style==1||style==8)outer-dp(18) else (outer+inner)/2f
+   val mx=cx+kotlin.math.cos(mid).toFloat()*markerRadius;val my=cy+kotlin.math.sin(mid).toFloat()*markerRadius
+   if(style==4||style==5||style==8){
+    paint.color=if(style==5)Color.BLACK else if(style==8)0xFF06121B.toInt() else PANEL
+    canvas.drawRoundRect(RectF(mx-dp(12),my-dp(12),mx+dp(12),my+dp(12)),dp(if(style==5)0 else 6).toFloat(),dp(if(style==5)0 else 6).toFloat(),paint)
+   }
+   label.color=if(style==5)Color.WHITE else if(style==8)0xFFBFFFFF.toInt() else if(style==9)TEXT_PRIMARY else Color.WHITE
+   label.textSize=dp(if(style==8)9 else 11).toFloat()
+   canvas.drawText(if(entries.size<=10)(i+1).toString().padStart(2,'0') else categoryIcon(e.key),mx,my+dp(4).toFloat(),label)
+   angle+=sweep
+  }
+  // Style-specific centre plate.
+  paint.style=Paint.Style.FILL
+  paint.color=when(style){1->0xFF18334D.toInt();2->0xE8DDF4FA.toInt();3->PANEL;4->BG;5->Color.BLACK;6->0xFFECE5F6.toInt();7->0xFF424B53.toInt();8->0xFF06121B.toInt();else->PANEL}
+  canvas.drawCircle(cx,cy,inner-dp(3).toFloat(),paint)
+  if(style==7){paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(3).toFloat();paint.color=0xFFD6DCE0.toInt();canvas.drawCircle(cx,cy,inner-dp(5).toFloat(),paint)}
+  if(style==8){
+   paint.style=Paint.Style.STROKE;paint.color=0xFF00F5FF.toInt();paint.strokeWidth=dp(1).toFloat()
+   for(k in 0 until 48){val a=Math.toRadians(k*7.5);val r1=inner+dp(5);val r2=inner+dp(if(k%4==0)12 else 8);canvas.drawLine(cx+kotlin.math.cos(a).toFloat()*r1,cy+kotlin.math.sin(a).toFloat()*r1,cx+kotlin.math.cos(a).toFloat()*r2,cy+kotlin.math.sin(a).toFloat()*r2,paint)}
+  }
+  label.color=if(style==2||style==6)0xFF172033.toInt() else if(style==5||style==8)Color.WHITE else TEXT_PRIMARY
+  label.textSize=dp(when(style){5,8->9;9->10;else->11}).toFloat()
+  canvas.drawText(if(style==8)"TOTAL / INR" else "TOTAL SPENDING",cx,cy-dp(5),label)
+  label.textSize=dp(when(style){5,8->14;9->15;else->17}).toFloat()
+  canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(16),label)
+ }
+ override fun onTouchEvent(event:MotionEvent):Boolean{
+  if(event.action==MotionEvent.ACTION_UP){
+   val cx=width/2f;val cy=height/2f
+   var angle=Math.toDegrees(kotlin.math.atan2((event.y-cy).toDouble(),(event.x-cx).toDouble())).toFloat()+90f
+   if(angle<0)angle+=360f
+   var acc=0f;val total=values.values.sum()
+   values.entries.forEach{entry->val sweep=(entry.value/total*360f).toFloat();if(angle>=acc&&angle<acc+sweep){onSelect(entry.key);performClick();return true};acc+=sweep}
+  }
   return true
- } override fun performClick():Boolean{super.performClick();return true}
+ }
+ override fun performClick():Boolean{super.performClick();return true}
 }
-
 
 class VersionCheckWorker(context:android.content.Context,params:androidx.work.WorkerParameters):androidx.work.Worker(context,params){
  override fun doWork():androidx.work.ListenableWorker.Result{
