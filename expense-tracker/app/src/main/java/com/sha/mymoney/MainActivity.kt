@@ -183,7 +183,7 @@ private class LiquidGlassDrawable(
   canvas.drawRoundRect(RectF(rect.left+2*density,rect.top+2*density,rect.right-2*density,rect.top+rect.height()*0.16f),r,r,paint)
   canvas.restoreToCount(save)
   paint.style=Paint.Style.STROKE;paint.strokeWidth=1f*density
-  paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(0xBFFFFFFF,Color.argb(100,Color.red(accent),Color.green(accent),Color.blue(accent)),0x66FFFFFF),null,Shader.TileMode.CLAMP)
+  paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(0xBFFFFFFF.toInt(),Color.argb(100,Color.red(accent),Color.green(accent),Color.blue(accent)),0x66FFFFFF),null,Shader.TileMode.CLAMP)
   canvas.drawRoundRect(rect,r,r,paint);paint.shader=null;paint.color=0x36FFFFFF;paint.strokeWidth=0.7f*density
   canvas.drawRoundRect(RectF(rect.left+2*density,rect.top+2*density,rect.right-2*density,rect.bottom-2*density),maxOf(0f,r-2*density),maxOf(0f,r-2*density),paint)
   paint.style=Paint.Style.FILL
@@ -367,7 +367,7 @@ class MainActivity:Activity(){
   val dialog=show()
   dialog.window?.setBackgroundDrawable(surfaceDrawable(24f))
   dialog.window?.setDimAmount(if(STYLE_INDEX==2)0.34f else if(STYLE_INDEX==10)0.58f else 0.42f)
-  if(STYLE_INDEX==2&&Build.VERSION.SDK_INT>=31){dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);dialog.window?.attributes=dialog.window?.attributes?.apply{blurBehindRadius=dp(22)}}
+  if(STYLE_INDEX==2&&Build.VERSION.SDK_INT>=31){dialog.window?.let{w->w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);val lp=w.attributes;lp.blurBehindRadius=dp(22);w.attributes=lp}}
   dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(TEXT_PRIMARY)
   listOf(AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL).forEach{which->
    dialog.getButton(which)?.apply{setTextColor(if(STYLE_INDEX==5)Color.BLACK else GOLD);typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);isAllCaps=false}
@@ -377,7 +377,7 @@ class MainActivity:Activity(){
  private fun inputField():EditText=EditText(this).apply{
   val style=STYLE_INDEX.coerceIn(0,12)
   setHintTextColor(MUTED)
-  setTextColor(if(style==2||style==5||style==8||style==10||style==11)Color.WHITE else TEXT_PRIMARY)
+  setTextColor(if(style==2){if(darkThemeActive)0xFFF4F8FF.toInt() else 0xFF203047.toInt()}else if(style==5||style==8||style==10||style==11)Color.WHITE else TEXT_PRIMARY)
   textSize=14f
   typeface=Typeface.create(if(style==8)"monospace" else "sans-serif",if(style==5)Typeface.BOLD else Typeface.NORMAL)
   setPadding(dp(14),dp(11),dp(14),dp(11))
@@ -416,7 +416,7 @@ class MainActivity:Activity(){
    if(child is LinearLayout)applyConsistentSpacing(child)
   }
  }
- private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2)0xFF06243A.toInt() else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=android.graphics.drawable.InsetDrawable(actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f}),0,dp(5),0,dp(5));elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
+ private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2){if(darkThemeActive)0xFFF4F8FF.toInt() else 0xFF19324A.toInt()}else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=android.graphics.drawable.InsetDrawable(actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f}),0,dp(5),0,dp(5));elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
  private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(if(STYLE_INDEX==4)16 else 18),dp(16),dp(if(STYLE_INDEX==4)16 else 18),dp(16));background=surfaceDrawable(when(STYLE_INDEX){5->0f;6->30f;9->2f;else->24f});elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();7->dp(4).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
  private fun dateNow()=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
