@@ -179,7 +179,7 @@ private class LiquidGlassDrawable(
    intArrayOf(if(prominent)0x64FFFFFF else 0x50FFFFFF,Color.argb(if(prominent)58 else 42,Color.red(accent),Color.green(accent),Color.blue(accent)),0x26000000),
    floatArrayOf(0f,0.54f,1f),Shader.TileMode.CLAMP)
   canvas.drawRoundRect(rect,r,r,paint);paint.shader=null
-  paint.color=if(darkThemeActive)0x18FFFFFF else 0x28FFFFFF
+  paint.color=0x20FFFFFF
   canvas.drawRoundRect(rect,r,r,paint)
   val save=canvas.save();canvas.clipPath(Path().apply{addRoundRect(rect,r,r,Path.Direction.CW)})
   val glow=RectF(rect.left-rect.width()*0.12f,rect.top-rect.height()*0.55f,rect.right+rect.width()*0.12f,rect.top+rect.height()*0.52f)
