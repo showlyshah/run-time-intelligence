@@ -424,7 +424,51 @@ class MainActivity:Activity(){
   }
  }
  private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2){if(darkThemeActive)0xFFF4F8FF.toInt() else 0xFF19324A.toInt()}else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=android.graphics.drawable.InsetDrawable(actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f}),0,dp(5),0,dp(5));elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
- private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(if(STYLE_INDEX==4)16 else 18),dp(16),dp(if(STYLE_INDEX==4)16 else 18),dp(16));background=surfaceDrawable(when(STYLE_INDEX){5->0f;6->30f;9->2f;else->24f});elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();7->dp(4).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
+ private inner class LiquidGlassPanel:LiquidGlassView(this@MainActivity){
+  lateinit var panelContent:LinearLayout
+  init{
+   panelContent=LinearLayout(this@MainActivity).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
+   super.addView(panelContent,FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.WRAP_CONTENT))
+   backdropSource=root
+   enableBackdropBlur=true
+   enableChromaticAberration=true
+   enableChromaticDispersion=false
+   enableShadow=true
+   enableEdgeHighlight=true
+   edgeHighlightBorderWidth=1.25f
+   edgeHighlightOpacity=82f
+   blurAmount=0.082f
+   saturation=148f
+   aberrationIntensity=1.35f
+   cornerRadius=dp(24).toFloat()
+   glassTint=if(darkThemeActive)0x55334D6B else 0x66FFFFFF
+   enableAdaptiveTint=true
+   enableDynamicBackground=false
+   enableSensorHighlight=false
+   setWillNotDraw(false)
+  }
+  override fun addView(child:View?){panelContent.addView(child)}
+  override fun addView(child:View?,params:ViewGroup.LayoutParams?){panelContent.addView(child,params)}
+  override fun addView(child:View?,index:Int){panelContent.addView(child,index)}
+  override fun addView(child:View?,index:Int,params:ViewGroup.LayoutParams?){panelContent.addView(child,index,params)}
+  override fun setPadding(left:Int,top:Int,right:Int,bottom:Int){
+   if(::panelContent.isInitialized)panelContent.setPadding(left,top,right,bottom) else super.setPadding(left,top,right,bottom)
+  }
+ }
+ private fun setPanelOrientation(view:ViewGroup,orientation:Int){
+  if(view is LinearLayout)view.orientation=orientation else if(view is LiquidGlassPanel)view.panelContent.orientation=orientation
+ }
+ private fun setPanelGravity(view:ViewGroup,gravity:Int){
+  if(view is LinearLayout)view.gravity=gravity else if(view is LiquidGlassPanel)view.panelContent.gravity=gravity
+ }
+ private fun panel():ViewGroup{
+  if(STYLE_INDEX==2)return LiquidGlassPanel().apply{
+   setPadding(dp(18),dp(16),dp(18),dp(16))
+   elevation=dp(2).toFloat()
+   expressiveTouch(this)
+  }
+  return LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(if(STYLE_INDEX==4)16 else 18),dp(16),dp(if(STYLE_INDEX==4)16 else 18),dp(16));background=surfaceDrawable(when(STYLE_INDEX){5->0f;6->30f;9->2f;else->24f});elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();7->dp(4).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);expressiveTouch(this)}
+ }
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
  private fun dateNow()=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);applyTheme();store=Store(this);store.categories();if(intent.getBooleanExtra("open_about",false))tab=6;scheduleMonthlyBackup();scheduleBillReminders();scheduleVersionChecks();showUpdateNotificationIfAvailable();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),711);window.statusBarColor=BG;window.navigationBarColor=BG;@Suppress("DEPRECATION") window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;show()}
@@ -450,8 +494,10 @@ class MainActivity:Activity(){
  private fun scheduleBillReminders(){val request=PeriodicWorkRequestBuilder<BillReminderWorker>(24,TimeUnit.HOURS).build();WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork("logantech_bill_reminders",ExistingPeriodicWorkPolicy.KEEP,request)}
  private fun show(){
   root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=if(STYLE_INDEX==2)liquidGlassBackdrop() else android.graphics.drawable.ColorDrawable(BG);setPadding(dp(12),dp(10),dp(12),dp(10))}
-  val head=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL}
-  head.background=if(STYLE_INDEX==2)liquidGlass(24f) else null
+  val head:ViewGroup=if(STYLE_INDEX==2)LiquidGlassPanel() else LinearLayout(this)
+  setPanelOrientation(head,LinearLayout.HORIZONTAL)
+  setPanelGravity(head,Gravity.CENTER_VERTICAL)
+  if(STYLE_INDEX==2){(head as LiquidGlassPanel).cornerRadius=dp(24).toFloat();head.elevation=dp(2).toFloat()}else head.background=null
   head.setPadding(dp(10),dp(3),dp(10),dp(3))
   head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
@@ -505,7 +551,7 @@ class MainActivity:Activity(){
  }
  private fun aboutPage(c:LinearLayout){
   c.addView(text("ABOUT THIS APP",12f,MUTED))
-  val hero=panel().apply{gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=surfaceDrawable(30f)}
+  val hero=panel().apply{setPanelGravity(this,Gravity.CENTER);setPadding(dp(20),dp(22),dp(20),dp(22));if(STYLE_INDEX!=2)background=surfaceDrawable(30f)}
   hero.addView(text("LOGANTECH",25f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()).apply{gravity=Gravity.CENTER;typeface=Typeface.create("sans-serif-black",Typeface.BOLD)})
   hero.addView(text("EXPENSES TRACKER",14f,GOLD).apply{gravity=Gravity.CENTER})
   hero.addView(text("VIBE CODED BY POWER WIZARD LABZ",15f,0xFF72D6A8.toInt()).apply{gravity=Gravity.CENTER;setPadding(dp(4),dp(18),dp(4),dp(8));typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)})
@@ -754,7 +800,7 @@ class MainActivity:Activity(){
    Toast.makeText(this,"Payment recorded as an expense",Toast.LENGTH_LONG).show();show()
   }catch(e:Exception){Toast.makeText(this,"Could not record payment: "+e.message,Toast.LENGTH_LONG).show()}
  }
- private fun analysis(c:LinearLayout){c.addView(text("📊  Spending insights",22f,GOLD));val r=LinearLayout(this);listOf("Day","Week","Month","Year").forEach{val b=button(it){period=it;show()};b.textSize=11f;r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)})};c.addView(r);val data=filtered().filter{it.kind=="Expense"};val total=data.sumOf{it.amount};val summary=panel();summary.addView(text("TOTAL SPENDING",11f,MUTED));summary.addView(text(money(total),29f,GOLD));summary.addView(text(period+" overview  •  "+data.size+" transactions",12f,MUTED));c.addView(summary);val grouped=data.groupBy{it.category}.mapValues{e->e.value.sumOf{it.amount}}.toList().sortedByDescending{it.second};if(grouped.isEmpty())c.addView(text("🌱  No expenses in this period yet. Add a transaction to see your chart."))else{val chart=PieView(this,grouped.toMap()){selected->val txs=data.filter{it.category==selected};AlertDialog.Builder(this).setTitle(categoryIcon(selected)+"  "+selected).setItems(txs.map{it.date+"  "+it.title+"  "+money(it.amount)}.toTypedArray(),null).setPositiveButton("Close",null).showThemed()};c.addView(chart,LinearLayout.LayoutParams(-1,dp(404)).apply{topMargin=-dp(144)}.also{chart.elevation=dp(80).toFloat();chart.translationZ=dp(8).toFloat()});c.addView(text("CATEGORY BREAKDOWN",12f,MUTED));grouped.forEachIndexed{i,e->val p=panel();p.orientation=LinearLayout.HORIZONTAL;p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(e.first),23f));val details=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};details.addView(text(e.first,15f,COLORS[i%COLORS.size]));details.addView(text(((e.second/total)*100).toInt().toString()+"% of spending",11f,MUTED));p.addView(details,LinearLayout.LayoutParams(0,-2,1f));p.addView(text(money(e.second),14f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()));p.setOnClickListener{chart.performClick()};c.addView(p)}}}
+ private fun analysis(c:LinearLayout){c.addView(text("📊  Spending insights",22f,GOLD));val r=LinearLayout(this);listOf("Day","Week","Month","Year").forEach{val b=button(it){period=it;show()};b.textSize=11f;r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)})};c.addView(r);val data=filtered().filter{it.kind=="Expense"};val total=data.sumOf{it.amount};val summary=panel();summary.addView(text("TOTAL SPENDING",11f,MUTED));summary.addView(text(money(total),29f,GOLD));summary.addView(text(period+" overview  •  "+data.size+" transactions",12f,MUTED));c.addView(summary);val grouped=data.groupBy{it.category}.mapValues{e->e.value.sumOf{it.amount}}.toList().sortedByDescending{it.second};if(grouped.isEmpty())c.addView(text("🌱  No expenses in this period yet. Add a transaction to see your chart."))else{val chart=PieView(this,grouped.toMap()){selected->val txs=data.filter{it.category==selected};AlertDialog.Builder(this).setTitle(categoryIcon(selected)+"  "+selected).setItems(txs.map{it.date+"  "+it.title+"  "+money(it.amount)}.toTypedArray(),null).setPositiveButton("Close",null).showThemed()};c.addView(chart,LinearLayout.LayoutParams(-1,dp(404)).apply{topMargin=-dp(144)}.also{chart.elevation=dp(80).toFloat();chart.translationZ=dp(8).toFloat()});c.addView(text("CATEGORY BREAKDOWN",12f,MUTED));grouped.forEachIndexed{i,e->val p=panel();setPanelOrientation(p,LinearLayout.HORIZONTAL);p.gravity=Gravity.CENTER_VERTICAL;p.addView(text(categoryIcon(e.first),23f));val details=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};details.addView(text(e.first,15f,COLORS[i%COLORS.size]));details.addView(text(((e.second/total)*100).toInt().toString()+"% of spending",11f,MUTED));p.addView(details,LinearLayout.LayoutParams(0,-2,1f));p.addView(text(money(e.second),14f,if(darkThemeActive)Color.WHITE else 0xFF172033.toInt()));p.setOnClickListener{chart.performClick()};c.addView(p)}}}
  private fun budgetsPage(c:LinearLayout){c.addView(text("Budgets",22f,GOLD));c.addView(button("+ Set / update budget"){budgetDialog(null)});val list=store.all();val categoryIndexes=store.categories().withIndex().associate{it.value to it.index};store.budgets().forEach{b->val spent=list.filter{it.kind=="Expense"&&it.category==b.category&&inBudgetPeriod(it.date,b.period)}.sumOf{it.amount};val pct=if(b.amount>0)(spent/b.amount*100).toInt() else 0;val p=panel();p.addView(text(categoryIcon(b.category)+"  "+b.category+" • "+b.period,17f,COLORS[(categoryIndexes[b.category]?:0)%COLORS.size]));p.addView(text(money(spent)+" spent of "+money(b.amount),14f));val bar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{max=100;progress=pct.coerceIn(0,100);progressTintList=android.content.res.ColorStateList.valueOf(if(pct>=100)0xFFE58B7D.toInt() else if(pct>=80)0xFFFFB86B.toInt() else GOLD)};p.addView(bar,LinearLayout.LayoutParams(-1,dp(12)));p.addView(text(if(pct>=100)"⚠ Budget exceeded" else if(pct>=80)"⚠ $pct% used • getting close" else "$pct% used",12f,if(pct>=100)0xFFE58B7D.toInt() else MUTED));p.setOnClickListener{budgetDialog(b)};p.setOnLongClickListener{AlertDialog.Builder(this).setMessage("Delete this budget?").setPositiveButton("Delete"){_,_->store.deleteBudget(b.id);show()}.setNegativeButton("Cancel",null).showThemed();true};c.addView(p)};if(store.budgets().isEmpty())c.addView(text("Create a category budget and track spending against it."))}
  private fun inBudgetPeriod(date:String,p:String):Boolean=matchesPeriod(date,p)
  private fun budgetDialog(old:Budget?){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0)};val cats=store.categories().filter{it!="Salary"}.ifEmpty{listOf("Other")};val cat=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,cats);setSelection(cats.indexOf(old?.category).coerceAtLeast(0))};val amount=inputField().apply{hint="Budget amount";inputType=8194;setText(old?.amount?.toString()?:"")};val period=Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Month","Week","Year"));setSelection(listOf("Month","Week","Year").indexOf(old?.period?: "Month"))};box.addView(cat);box.addView(amount);box.addView(period);AlertDialog.Builder(this).setTitle("Category budget").setView(box).setPositiveButton("Save"){_,_->val v=amount.text.toString().toDoubleOrNull();if(v!=null&&v>0){store.saveBudget(old?.id?:0L,cat.selectedItem.toString(),v,period.selectedItem.toString());show()}else Toast.makeText(this,"Enter a valid budget",Toast.LENGTH_SHORT).show()}.setNegativeButton("Cancel",null).showThemed()}
