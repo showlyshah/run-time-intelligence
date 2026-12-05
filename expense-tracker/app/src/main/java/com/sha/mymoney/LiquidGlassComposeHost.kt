@@ -45,7 +45,7 @@ fun createLiquidGlassComposeHost(
     darkTheme: Boolean,
     onTabSelected: (Int) -> Unit
 ): ComposeView = ComposeView(context).apply {
-    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
     setContent {
         LiquidGlassComposeRoot(
             legacyContent = legacyContent,
