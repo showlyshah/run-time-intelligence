@@ -37,6 +37,7 @@ import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 
+private const val DESIGN_STYLE = "NEUMORPHIC"
 private var BG = 0xFF080E1B.toInt()
 private var PANEL = 0xFF111D31.toInt()
 private var GOLD = 0xFF4D9FFF.toInt()
@@ -180,7 +181,7 @@ class MainActivity:Activity(){
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private fun text(s:String,size:Float=15f,color:Int=if(BG==0xFFE8EDF4.toInt())0xFF172033.toInt() else Color.WHITE):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=if(size>=19f)Typeface.create("sans-serif-medium",Typeface.NORMAL) else Typeface.create("sans-serif",Typeface.NORMAL)}
- private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(radius.toInt()).toFloat();if(stroke!=0)setStroke(dp(1),stroke)}
+ private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(radius.toInt()).toFloat();val dark=BG!=0xFFF3F6FC.toInt();setStroke(dp(1),if(stroke!=0)stroke else if(dark)0xFF263449.toInt() else 0xFFFFFFFF.toInt())}
  private fun animateExpressive(view:View,pressed:Boolean){
   val target=if(pressed)0.965f else 1f
   SpringAnimation(view,DynamicAnimation.SCALE_X,target).apply{spring=SpringForce(target).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()}
@@ -196,7 +197,7 @@ class MainActivity:Activity(){
    false
   }
  }
- private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(GOLD==0xFFFFC45E.toInt())0xFF172033.toInt() else Color.WHITE);textSize=14f;isAllCaps=false;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);background=rounded(GOLD,24f);elevation=dp(3).toFloat();setPadding(dp(12),dp(5),dp(12),dp(5));expressiveTouch(this);setOnClickListener{action()}}
+ private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(BG==0xFFF3F6FC.toInt())0xFF34445A.toInt() else 0xFFE5ECF5.toInt());textSize=14f;isAllCaps=false;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);background=rounded(if(BG==0xFFF3F6FC.toInt())0xFFE8EDF4.toInt() else 0xFF1A2638.toInt(),22f,if(BG==0xFFF3F6FC.toInt())0xFFFFFFFF.toInt() else 0xFF26364C.toInt());elevation=dp(7).toFloat();setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
  private fun panel():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12));background=rounded(PANEL,24f,if(BG==0xFFE8EDF4.toInt())0xFFF7FAFF.toInt() else 0xFF303B49.toInt());elevation=dp(9).toFloat();expressiveTouch(this)}
  private fun money(v:Double)="₹"+String.format(Locale("en","IN"),"%.2f",v)
  private fun dateNow()=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
@@ -224,7 +225,7 @@ class MainActivity:Activity(){
  private fun show(){
   root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(BG);setPadding(dp(12),dp(10),dp(12),dp(10))}
   val head=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL}
-  head.addView(text("Logantech expenses tracker",16f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END},LinearLayout.LayoutParams(0,-2,1f))
+  head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
   val body=ScrollView(this).apply{clipToPadding=false;isFillViewport=false}
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
