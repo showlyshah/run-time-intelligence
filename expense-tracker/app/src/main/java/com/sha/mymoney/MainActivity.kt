@@ -502,46 +502,34 @@ class MainActivity:Activity(){
   head.setPadding(dp(10),dp(3),dp(10),dp(3))
   head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
-  val body=ScrollView(this).apply{clipToPadding=false;clipChildren=false;isFillViewport=false}
+  val body=ScrollView(this).apply{clipToPadding=false;clipChildren=false;isFillViewport=false;if(STYLE_INDEX==2)setPadding(0,0,0,dp(104))}
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
-  if(STYLE_INDEX==2){
-   val titles=listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")
-   val nav=LiquidGlassTabBar(this).apply{
-    setTabs(titles.mapIndexed{index,title->LiquidGlassTabBar.TabItem(title,TextGlyphDrawable(navGlyph(index)))})
-    selectedTintColor=GOLD
-    selectedIndex=tab.coerceIn(0,5)
-    cornerRadius=dp(24).toFloat()
-    glassTint=if(darkThemeActive)0x66334D6B else 0x66FFFFFF
-    blurAmount=0.075f
-    saturation=155f
-    aberrationIntensity=2.2f
-    enableDynamicBackground=true
-    enableAdaptiveTint=true
-    enableSensorHighlight=Build.VERSION.SDK_INT>=33
-    onTabSelected={index->tab=index;chosenCategory=null;show()}
-   }
-   root.addView(nav,LinearLayout.LayoutParams(-1,dp(76)).apply{topMargin=dp(8)})
-  }else{
+  if(STYLE_INDEX!=2){
    val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=if(STYLE_INDEX==3)0f else dp(5).toFloat();if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
-   val labels=listOf("📒  Records","📊  Analysis","🎯  Budgets","🏦  Accounts","🎨  Categories","🧾  Bills")
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
    for(index in 0..5){
     val glyph=navGlyph(index)
-    val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index){if(STYLE_INDEX==2)liquidGlassAction(18f)else selectionDrawable(GOLD,18f)}else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+    val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)selectionDrawable(GOLD,18f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
     item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
     item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
     row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
    }
    nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
    root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
- 
   }
   applyConsistentSpacing(content)
-  setContentView(root)
-  root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f
-  val entrance=root.animate().alpha(1f).translationY(0f).setDuration(when(STYLE_INDEX){2,6->220;5,8->90;9->120;else->180}).setInterpolator(when(STYLE_INDEX){5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()});entrance.start()
+  if(STYLE_INDEX==2){
+   val composeHost=createLiquidGlassComposeHost(this,root,tab.coerceIn(0,5),GOLD,darkThemeActive){index->tab=index;chosenCategory=null;show()}
+   setContentView(composeHost)
+   composeHost.alpha=0f
+   composeHost.animate().alpha(1f).setDuration(240).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+  }else{
+   setContentView(root)
+   root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f
+   val entrance=root.animate().alpha(1f).translationY(0f).setDuration(when(STYLE_INDEX){6->220;5,8->90;9->120;else->180}).setInterpolator(when(STYLE_INDEX){5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()});entrance.start()
+  }
   root.setOnApplyWindowInsetsListener{view,insets->
    val left=insets.systemWindowInsetLeft;val top=insets.systemWindowInsetTop
    val right=insets.systemWindowInsetRight;val bottom=insets.systemWindowInsetBottom
