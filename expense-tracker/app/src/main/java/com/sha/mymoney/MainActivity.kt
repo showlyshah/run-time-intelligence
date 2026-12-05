@@ -1,6 +1,7 @@
 package com.sha.mymoney
 
 import com.example.liquidglass.LiquidGlassTabBar
+import com.example.liquidglass.LiquidGlassView
 
 import android.app.*
 import android.animation.ValueAnimator
@@ -420,7 +421,7 @@ class MainActivity:Activity(){
     lp.topMargin=maxOf(lp.topMargin,vertical);lp.bottomMargin=maxOf(lp.bottomMargin,vertical)
     child.layoutParams=lp
    }
-   if(child is LinearLayout)applyConsistentSpacing(child)
+   if(child is LinearLayout)applyConsistentSpacing(child) else if(child is LiquidGlassPanel)applyConsistentSpacing(child.panelContent)
   }
  }
  private fun button(s:String,action:()->Unit):Button=Button(this).apply{text=s;setTextColor(if(STYLE_INDEX==5)Color.BLACK else if(STYLE_INDEX==8)0xFFBFFFFF.toInt() else if(STYLE_INDEX==2){if(darkThemeActive)0xFFF4F8FF.toInt() else 0xFF19324A.toInt()}else TEXT_PRIMARY);textSize=14f;isAllCaps=false;typeface=Typeface.create(if(STYLE_INDEX==8)"monospace" else "sans-serif-medium",Typeface.BOLD);background=android.graphics.drawable.InsetDrawable(actionDrawable(when(STYLE_INDEX){5->0f;6->26f;else->20f}),0,dp(5),0,dp(5));elevation=when(STYLE_INDEX){3->0f;5->dp(5).toFloat();6->dp(7).toFloat();else->dp(3).toFloat()};if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(14),dp(7),dp(14),dp(7));expressiveTouch(this);setOnClickListener{action()}}
