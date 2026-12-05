@@ -181,7 +181,7 @@ class MainActivity:Activity(){
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private fun text(s:String,size:Float=15f,color:Int=if(BG==0xFFF3F6FC.toInt())0xFF172033.toInt() else Color.WHITE):TextView=TextView(this).apply{text=s;textSize=size;setTextColor(color);setPadding(dp(12),dp(9),dp(12),dp(9));typeface=if(size>=19f)Typeface.create("sans-serif-medium",Typeface.NORMAL) else Typeface.create("sans-serif",Typeface.NORMAL)}
- private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{cornerRadius=dp(radius.toInt()).toFloat();val dark=BG!=0xFFF3F6FC.toInt();if(DESIGN_STYLE=="LIQUID"){setColor(color);setStroke(dp(1),if(stroke!=0)stroke else if(dark)0x66FFFFFF else 0x99FFFFFF);if(Build.VERSION.SDK_INT>=16)orientation=android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM}else{setColor(color);if(stroke!=0)setStroke(dp(1),stroke)}}
+ private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{cornerRadius=dp(radius.toInt()).toFloat();val dark=BG!=0xFFF3F6FC.toInt();if(DESIGN_STYLE=="LIQUID"){setColor(color);setStroke(dp(1),if(stroke!=0)stroke else if(dark)0x66FFFFFF.toInt() else 0x99FFFFFF.toInt());if(Build.VERSION.SDK_INT>=16)orientation=android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM}else{setColor(color);if(stroke!=0)setStroke(dp(1),stroke)}}
  private fun animateExpressive(view:View,pressed:Boolean){
   val target=if(pressed)0.965f else 1f
   SpringAnimation(view,DynamicAnimation.SCALE_X,target).apply{spring=SpringForce(target).apply{dampingRatio=0.58f;stiffness=SpringForce.STIFFNESS_MEDIUM};start()}
