@@ -163,6 +163,36 @@ class Store(c:android.content.Context):SQLiteOpenHelper(c,"mymoney.db",null,6) {
 
 }
 
+private class LiquidGlassDrawable(
+ private val fill:Int,private val accent:Int,private val radius:Float,private val density:Float,private val prominent:Boolean=false
+):android.graphics.drawable.Drawable(){
+ private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+ override fun draw(canvas:Canvas){
+  val b=bounds;val rect=RectF(b.left+1.5f*density,b.top+1.5f*density,b.right-1.5f*density,b.bottom-1.5f*density)
+  if(rect.width()<=0f||rect.height()<=0f)return
+  val r=radius
+  paint.style=Paint.Style.FILL;paint.shader=null;paint.color=0x18000000
+  canvas.drawRoundRect(RectF(rect.left,rect.top+3*density,rect.right,rect.bottom+3*density),r,r,paint)
+  paint.color=fill;canvas.drawRoundRect(rect,r,r,paint)
+  paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(0x48FFFFFF,Color.argb(if(prominent)52 else 30,Color.red(accent),Color.green(accent),Color.blue(accent)),0x10000000),floatArrayOf(0f,0.52f,1f),Shader.TileMode.CLAMP)
+  canvas.drawRoundRect(rect,r,r,paint);paint.shader=null
+  val save=canvas.save();canvas.clipPath(Path().apply{addRoundRect(rect,r,r,Path.Direction.CW)})
+  val glow=RectF(rect.left-rect.width()*0.12f,rect.top-rect.height()*0.55f,rect.right+rect.width()*0.12f,rect.top+rect.height()*0.52f)
+  paint.shader=RadialGradient(rect.left+rect.width()*0.28f,rect.top,rect.width()*0.82f,intArrayOf(0x38FFFFFF,0x10FFFFFF,0x00000000),null,Shader.TileMode.CLAMP)
+  canvas.drawOval(glow,paint);paint.shader=null;paint.color=0x12FFFFFF
+  canvas.drawRoundRect(RectF(rect.left+2*density,rect.top+2*density,rect.right-2*density,rect.top+rect.height()*0.16f),r,r,paint)
+  canvas.restoreToCount(save)
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=1f*density
+  paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(0xBFFFFFFF,Color.argb(100,Color.red(accent),Color.green(accent),Color.blue(accent)),0x66FFFFFF),null,Shader.TileMode.CLAMP)
+  canvas.drawRoundRect(rect,r,r,paint);paint.shader=null;paint.color=0x36FFFFFF;paint.strokeWidth=0.7f*density
+  canvas.drawRoundRect(RectF(rect.left+2*density,rect.top+2*density,rect.right-2*density,rect.bottom-2*density),maxOf(0f,r-2*density),maxOf(0f,r-2*density),paint)
+  paint.style=Paint.Style.FILL
+ }
+ override fun setAlpha(alpha:Int){paint.alpha=alpha;invalidateSelf()}
+ override fun setColorFilter(colorFilter:ColorFilter?){paint.colorFilter=colorFilter;invalidateSelf()}
+ @Suppress("DEPRECATION") override fun getOpacity():Int=android.graphics.PixelFormat.TRANSLUCENT
+}
+
 private class NeumorphicSurfaceDrawable(
  private val fill:Int,private val radius:Float,private val density:Float,
  private val lightShadow:Int,private val darkShadow:Int
@@ -226,13 +256,13 @@ class MainActivity:Activity(){
   paletteChoice=uiPrefs.getInt("theme_choice",0).coerceIn(0,PALETTE_NAMES.lastIndex)
   STYLE_INDEX=styleChoice
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val dark=when(styleChoice){0,3,12->systemDark;1,2,7,8,10->true;else->false}
+  val dark=when(styleChoice){0,2,3,12->systemDark;1,7,8,10->true;else->false}
   darkThemeActive=dark
   val accents=intArrayOf(0xFF6750A4.toInt(),0xFF8DD9FF.toInt(),0xFF6DEBFF.toInt(),0xFF4D9FFF.toInt(),0xFF23866A.toInt(),0xFFFF4D4D.toInt(),0xFFE98AB8.toInt(),0xFFE5B86B.toInt(),0xFF00F5FF.toInt(),0xFF171717.toInt(),0xFF8B5CF6.toInt(),0xFF4E9D83.toInt(),0xFF2563EB.toInt())
-  val backgrounds=intArrayOf(if(dark)0xFF14121B.toInt() else 0xFFF5F2FA.toInt(),0xFF0B1424.toInt(),0xFF061525.toInt(),if(dark)0xFF080E1B.toInt() else 0xFFE8EDF4.toInt(),0xFFF0F2F5.toInt(),0xFFFFF3CF.toInt(),0xFFF2EAF7.toInt(),0xFF252B33.toInt(),0xFF05050B.toInt(),0xFFFAFAF8.toInt(),0xFF090817.toInt(),0xFF101D2A.toInt(),if(dark)0xFF101114.toInt() else 0xFFF4F6FA.toInt())
-  val panels=intArrayOf(if(dark)0xFF24212D.toInt() else Color.WHITE,0xAA263B55.toInt(),0xCC174064.toInt(),if(dark)0xFF111D31.toInt() else 0xFFE8EDF4.toInt(),Color.WHITE,0xFFFFD84D.toInt(),0xFFFFF9FD.toInt(),0xFF414B56.toInt(),0xFF101020.toInt(),Color.WHITE,0xDD211A3B.toInt(),0xD92A4B47.toInt(),if(dark)0xFF20242C.toInt() else Color.WHITE)
-  val foregrounds=intArrayOf(if(dark)Color.WHITE else 0xFF211D29.toInt(),Color.WHITE,Color.WHITE,if(dark)Color.WHITE else 0xFF172033.toInt(),0xFF20252B.toInt(),0xFF171717.toInt(),0xFF49364F.toInt(),0xFFF4F1E9.toInt(),0xFFE8FDFF.toInt(),0xFF111111.toInt(),0xFFF5F1FF.toInt(),0xFFF0FFF9.toInt(),if(dark)Color.WHITE else 0xFF20242C.toInt())
-  val mutedColors=intArrayOf(if(dark)0xFFBDB5CC.toInt() else 0xFF625B71.toInt(),0xFFB6CBE0.toInt(),0xFF9CCDE4.toInt(),if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt(),0xFF68717B.toInt(),0xFF393939.toInt(),0xFF8D748F.toInt(),0xFFBBC2C9.toInt(),0xFF77C9D2.toInt(),0xFF666666.toInt(),0xFFC7B8F5.toInt(),0xFFA9CFC1.toInt(),if(dark)0xFFB8C0CC.toInt() else 0xFF667085.toInt())
+  val backgrounds=intArrayOf(if(dark)0xFF14121B.toInt() else 0xFFF5F2FA.toInt(),0xFF0B1424.toInt(),if(dark)0xFF101B2B.toInt() else 0xFFEAF1FA.toInt(),if(dark)0xFF080E1B.toInt() else 0xFFE8EDF4.toInt(),0xFFF0F2F5.toInt(),0xFFFFF3CF.toInt(),0xFFF2EAF7.toInt(),0xFF252B33.toInt(),0xFF05050B.toInt(),0xFFFAFAF8.toInt(),0xFF090817.toInt(),0xFF101D2A.toInt(),if(dark)0xFF101114.toInt() else 0xFFF4F6FA.toInt())
+  val panels=intArrayOf(if(dark)0xFF24212D.toInt() else Color.WHITE,0xAA263B55.toInt(),if(dark)0xB824344B.toInt() else 0xB8FFFFFF.toInt(),if(dark)0xFF111D31.toInt() else 0xFFE8EDF4.toInt(),Color.WHITE,0xFFFFD84D.toInt(),0xFFFFF9FD.toInt(),0xFF414B56.toInt(),0xFF101020.toInt(),Color.WHITE,0xDD211A3B.toInt(),0xD92A4B47.toInt(),if(dark)0xFF20242C.toInt() else Color.WHITE)
+  val foregrounds=intArrayOf(if(dark)Color.WHITE else 0xFF211D29.toInt(),Color.WHITE,if(dark)0xFFF4F7FC.toInt() else 0xFF1D2939.toInt(),if(dark)Color.WHITE else 0xFF172033.toInt(),0xFF20252B.toInt(),0xFF171717.toInt(),0xFF49364F.toInt(),0xFFF4F1E9.toInt(),0xFFE8FDFF.toInt(),0xFF111111.toInt(),0xFFF5F1FF.toInt(),0xFFF0FFF9.toInt(),if(dark)Color.WHITE else 0xFF20242C.toInt())
+  val mutedColors=intArrayOf(if(dark)0xFFBDB5CC.toInt() else 0xFF625B71.toInt(),0xFFB6CBE0.toInt(),if(dark)0xFFB7C6D9.toInt() else 0xFF64748B.toInt(),if(dark)0xFF9CB2CE.toInt() else 0xFF53647A.toInt(),0xFF68717B.toInt(),0xFF393939.toInt(),0xFF8D748F.toInt(),0xFFBBC2C9.toInt(),0xFF77C9D2.toInt(),0xFF666666.toInt(),0xFFC7B8F5.toInt(),0xFFA9CFC1.toInt(),if(dark)0xFFB8C0CC.toInt() else 0xFF667085.toInt())
   BG=backgrounds[styleChoice];PANEL=panels[styleChoice];GOLD=accents[styleChoice];TEXT_PRIMARY=foregrounds[styleChoice];MUTED=mutedColors[styleChoice]
   val base=PALETTE_BASES[paletteChoice]
   fun harmony(offset:Float,saturation:Float=0.72f,value:Float=0.92f):Int{
@@ -264,11 +294,14 @@ class MainActivity:Activity(){
  private fun tintGlass(surface:Int,accent:Int,amount:Float,alpha:Int=Color.alpha(surface)):Int=Color.argb(alpha,(Color.red(surface)*(1f-amount)+Color.red(accent)*amount).toInt(),(Color.green(surface)*(1f-amount)+Color.green(accent)*amount).toInt(),(Color.blue(surface)*(1f-amount)+Color.blue(accent)*amount).toInt())
  private fun text(s:String,size:Float=15f,color:Int=TEXT_PRIMARY):TextView=TextView(this).apply{text=s;textSize=if(STYLE_INDEX==12&&size>=19f)size+2f else size;setTextColor(color);setPadding(dp(if(STYLE_INDEX==12)14 else 12),dp(if(STYLE_INDEX==12)11 else 9),dp(if(STYLE_INDEX==12)14 else 12),dp(if(STYLE_INDEX==12)11 else 9));typeface=when(STYLE_INDEX){5->Typeface.create("sans-serif-black",Typeface.BOLD);7->Typeface.create("serif",Typeface.NORMAL);8->Typeface.create("monospace",Typeface.NORMAL);9->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);10->Typeface.create("sans-serif-rounded",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);11->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL);12->Typeface.create("sans-serif",if(size>=20f)Typeface.BOLD else Typeface.NORMAL);else->Typeface.create("sans-serif-medium",if(size>=19f)Typeface.BOLD else Typeface.NORMAL)}}
  private fun rounded(color:Int,radius:Float=18f,stroke:Int=0):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(color);cornerRadius=dp(if(STYLE_INDEX==5)0 else if(STYLE_INDEX==9)2 else radius.toInt()).toFloat();setStroke(dp(if(STYLE_INDEX==5)2 else 1),if(stroke!=0)stroke else BORDER)}
- private fun selectionDrawable(accent:Int,radius:Float):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(Color.argb(26,Color.red(accent),Color.green(accent),Color.blue(accent)));cornerRadius=dp(radius.toInt()).toFloat();setStroke(dp(2),Color.argb(220,Color.red(accent),Color.green(accent),Color.blue(accent)))}
+ private fun selectionDrawable(accent:Int,radius:Float):android.graphics.drawable.GradientDrawable=android.graphics.drawable.GradientDrawable().apply{setColor(Color.argb(if(STYLE_INDEX==2)38 else 26,Color.red(accent),Color.green(accent),Color.blue(accent)));cornerRadius=dp(radius.toInt()).toFloat();setStroke(dp(if(STYLE_INDEX==2)1 else 2),Color.argb(if(STYLE_INDEX==2)150 else 220,Color.red(accent),Color.green(accent),Color.blue(accent)))}
  private fun navGlyph(index:Int):String{
   val sets=listOf(listOf("▦","◔","◎","▤","◇","▣"),listOf("◫","◌","◉","▱","◇","▤"),listOf("◈","◉","✧","⌁","◌","◍"),listOf("◉","◍","◎","◌","◇","▣"),listOf("▦","▤","▥","▧","▨","▩"),listOf("■","◆","▲","●","✚","⬟"),listOf("⬟","●","✿","▰","⬢","✦"),listOf("▣","◉","▤","▥","▧","▦"),listOf("⌬","◉","⌖","▤","⟐","▣"),listOf("□","○","△","≡","◇","—"),listOf("✦","◈","⌘","◉","✧","⬡"),listOf("◉","▦","◌","◈","☼","▤"),listOf("▣","◉","▥","▤","◇","☰"))
   return sets[STYLE_INDEX.coerceIn(0,12)][index.coerceIn(0,5)]
  }
+ private fun liquidGlass(radius:Float):android.graphics.drawable.Drawable=LiquidGlassDrawable(if(darkThemeActive)0xA9233047.toInt() else 0xBFFFFFFF.toInt(),GOLD,dp(radius.toInt()).toFloat(),resources.displayMetrics.density)
+ private fun liquidGlassAction(radius:Float):android.graphics.drawable.Drawable=LiquidGlassDrawable(if(darkThemeActive)0xC8325B7D.toInt() else 0xC8FFFFFF.toInt(),GOLD,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,true)
+ private fun liquidGlassBackdrop():android.graphics.drawable.Drawable=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(if(darkThemeActive)0xFF101827.toInt() else 0xFFEAF1FA.toInt(),if(darkThemeActive)0xFF17263A.toInt() else 0xFFDCE8F6.toInt(),if(darkThemeActive)0xFF111B2A.toInt() else 0xFFF5F8FC.toInt()))
  private fun neoSurface(radius:Float=22f):android.graphics.drawable.Drawable=NeumorphicSurfaceDrawable(PANEL,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoDarkShadow)
  private fun neoPressed(radius:Float=18f):android.graphics.drawable.Drawable=NeumorphicPressedDrawable(neoPressedFill,dp(radius.toInt()).toFloat(),resources.displayMetrics.density,neoLightShadow,neoEdge)
  private fun neumorphicBackground(radius:Float=22f):android.graphics.drawable.Drawable=if(STYLE_INDEX==3)neoSurface(radius)else rounded(PANEL,radius)
@@ -277,7 +310,7 @@ class MainActivity:Activity(){
   return when(STYLE_INDEX){
    3->neoSurface(radius)
    1->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xCC314B69.toInt(),0xAA172B45.toInt())).apply{cornerRadius=r;setStroke(dp(1),0x88D9F1FF.toInt())}
-   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(tintGlass(0xEE174064.toInt(),GOLD,0.48f,0xE8),tintGlass(0xCC102C4C.toInt(),GOLD,0.36f,0xD8),tintGlass(0xEE10243A.toInt(),GOLD,0.28f,0xE8))).apply{cornerRadius=r;setStroke(dp(1),Color.argb(185,Color.red(GOLD)*3/4+64,Color.green(GOLD)*3/4+64,Color.blue(GOLD)*3/4+64));setGradientType(android.graphics.drawable.GradientDrawable.LINEAR_GRADIENT)}
+   2->liquidGlass(radius)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
    6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFFEFF.toInt(),0xFFF3DDF2.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE4CBE8.toInt())}   7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF596674.toInt(),0xFF303943.toInt(),0xFF4B5662.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF788794.toInt())}
    8->android.graphics.drawable.GradientDrawable().apply{setColor(PANEL);cornerRadius=r;setStroke(dp(1),GOLD)}
@@ -293,7 +326,7 @@ class MainActivity:Activity(){
    3->neoSurface(radius)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(GOLD);cornerRadius=r;setStroke(dp(3),Color.BLACK)}
    8->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF15202A.toInt());cornerRadius=r;setStroke(dp(1),GOLD)}
-   2->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(tintGlass(0xFFB6F7FF.toInt(),GOLD,0.22f),GOLD,tintGlass(0xFF24658B.toInt(),GOLD,0.38f))).apply{cornerRadius=r;setStroke(dp(1),0xDFFFFFFF.toInt())}
+   2->liquidGlassAction(radius)
    7->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(0xFF798895.toInt(),0xFF414C57.toInt())).apply{cornerRadius=r;setStroke(dp(2),0xFF9AA7B1.toInt())}
    6->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFFFE4F2.toInt(),0xFFECCCF0.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFE0C1E5.toInt())}
    10->android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(0xFFB99BFF.toInt(),GOLD,0xFF34245F.toInt())).apply{cornerRadius=r;setStroke(dp(1),0xFFD9C8FF.toInt())}
@@ -333,7 +366,8 @@ class MainActivity:Activity(){
  private fun AlertDialog.Builder.showThemed():AlertDialog {
   val dialog=show()
   dialog.window?.setBackgroundDrawable(surfaceDrawable(24f))
-  dialog.window?.setDimAmount(if(STYLE_INDEX==2||STYLE_INDEX==10)0.58f else 0.42f)
+  dialog.window?.setDimAmount(if(STYLE_INDEX==2)0.34f else if(STYLE_INDEX==10)0.58f else 0.42f)
+  if(STYLE_INDEX==2&&Build.VERSION.SDK_INT>=31){dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);dialog.window?.attributes=dialog.window?.attributes?.apply{blurBehindRadius=dp(22)}}
   dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(TEXT_PRIMARY)
   listOf(AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL).forEach{which->
    dialog.getButton(which)?.apply{setTextColor(if(STYLE_INDEX==5)Color.BLACK else GOLD);typeface=Typeface.create("sans-serif-medium",Typeface.BOLD);isAllCaps=false}
@@ -354,7 +388,7 @@ class MainActivity:Activity(){
   background=when(style){
    0->rounded(PANEL,14f)
    1->rounded(0xAA1B344A.toInt(),18f)
-   2->rounded(tintGlass(PANEL,GOLD,0.48f,0xE2),20f,0xAAFFFFFF.toInt())
+   2->liquidGlass(18f)
    3->surfaceDrawable(16f)
    4->rounded(PANEL,12f)
    5->android.graphics.drawable.GradientDrawable().apply{setColor(0xFF101010.toInt());setCornerRadius(0f);setStroke(dp(3),GOLD)}
@@ -366,7 +400,7 @@ class MainActivity:Activity(){
    12->rounded(PANEL,16f,BORDER)
    else->android.graphics.drawable.GradientDrawable().apply{setColor(if(BG==Color.WHITE)Color.WHITE else PANEL);setCornerRadius(dp(2).toFloat());setStroke(dp(1),BORDER)}
   }
-  if(style==3||style==6||style==7)elevation=dp(if(style==6)4 else 2).toFloat() else elevation=0f
+  if(style==3||style==6||style==7)elevation=dp(if(style==6)4 else 2).toFloat() else elevation=if(style==2)dp(2).toFloat() else 0f
   if(style==8)setHintTextColor(0xFF65AEB8.toInt())
  }
  private fun applyConsistentSpacing(group:LinearLayout){
@@ -408,8 +442,10 @@ class MainActivity:Activity(){
  private fun scheduleMonthlyBackup(){val request=PeriodicWorkRequestBuilder<MonthlyBackupWorker>(30,TimeUnit.DAYS).build();WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork("mymoney_monthly_backup",ExistingPeriodicWorkPolicy.KEEP,request)}
  private fun scheduleBillReminders(){val request=PeriodicWorkRequestBuilder<BillReminderWorker>(24,TimeUnit.HOURS).build();WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork("logantech_bill_reminders",ExistingPeriodicWorkPolicy.KEEP,request)}
  private fun show(){
-  root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(BG);setPadding(dp(12),dp(10),dp(12),dp(10))}
+  root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=if(STYLE_INDEX==2)liquidGlassBackdrop() else android.graphics.drawable.ColorDrawable(BG);setPadding(dp(12),dp(10),dp(12),dp(10))}
   val head=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL}
+  head.background=if(STYLE_INDEX==2)liquidGlass(24f) else null
+  head.setPadding(dp(10),dp(3),dp(10),dp(3))
   head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
   val body=ScrollView(this).apply{clipToPadding=false;clipChildren=false;isFillViewport=false}
