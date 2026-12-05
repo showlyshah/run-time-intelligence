@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
     namespace = "com.sha.mymoney"
@@ -26,6 +27,7 @@ android {
             isMinifyEnabled = false
         }
     }
+    buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -38,4 +40,5 @@ dependencies {
     implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
     implementation("com.google.android.material:material:1.13.0")
     implementation("com.github.QWEA0:liquidglass:v2.0.11")
+    implementation("io.github.kyant0:backdrop:1.0.2")
 }
