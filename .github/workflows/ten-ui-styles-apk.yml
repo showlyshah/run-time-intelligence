@@ -1,5 +1,6 @@
 name: LoganTech Ten UI Styles APK
 on:
+  workflow_dispatch:
   push:
     branches:
       - "design/10-distinct-ui-styles"
