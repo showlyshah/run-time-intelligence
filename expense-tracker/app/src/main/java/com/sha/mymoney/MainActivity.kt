@@ -495,14 +495,16 @@ class MainActivity:Activity(){
  private fun scheduleBillReminders(){val request=PeriodicWorkRequestBuilder<BillReminderWorker>(24,TimeUnit.HOURS).build();WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork("logantech_bill_reminders",ExistingPeriodicWorkPolicy.KEEP,request)}
  private fun show(){
   root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=if(STYLE_INDEX==2)liquidGlassBackdrop() else android.graphics.drawable.ColorDrawable(BG);setPadding(dp(12),dp(10),dp(12),dp(10))}
-  val head:ViewGroup=if(STYLE_INDEX==2)LiquidGlassPanel() else LinearLayout(this)
-  setPanelOrientation(head,LinearLayout.HORIZONTAL)
-  setPanelGravity(head,Gravity.CENTER_VERTICAL)
-  if(STYLE_INDEX==2){(head as LiquidGlassPanel).cornerRadius=dp(24).toFloat();head.elevation=dp(2).toFloat()}else head.background=null
-  head.setPadding(dp(10),dp(3),dp(10),dp(3))
-  head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
-  head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
-  val body=ScrollView(this).apply{clipToPadding=false;clipChildren=false;isFillViewport=false;if(STYLE_INDEX==2)setPadding(0,0,0,dp(104))}
+  if(STYLE_INDEX!=2){
+   val head:ViewGroup=LinearLayout(this)
+   setPanelOrientation(head,LinearLayout.HORIZONTAL)
+   setPanelGravity(head,Gravity.CENTER_VERTICAL)
+   head.background=null
+   head.setPadding(dp(10),dp(3),dp(10),dp(3))
+   head.addView(text("LoganTech",21f,GOLD).apply{isSingleLine=true;ellipsize=android.text.TextUtils.TruncateAt.END;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)},LinearLayout.LayoutParams(0,-2,1f))
+   head.addView(text(if(tab==6)"← BACK" else "ⓘ ABOUT",11f,GOLD).apply{setOnClickListener{tab=if(tab==6)0 else 6;show()}});root.addView(head)
+  }
+  val body=ScrollView(this).apply{clipToPadding=false;clipChildren=false;isFillViewport=false;if(STYLE_INDEX==2)setPadding(0,dp(68),0,dp(104))}
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
@@ -521,7 +523,7 @@ class MainActivity:Activity(){
   }
   applyConsistentSpacing(content)
   if(STYLE_INDEX==2){
-   val composeHost=createLiquidGlassComposeHost(this,root,tab.coerceIn(0,5),GOLD,darkThemeActive){index->tab=index;chosenCategory=null;show()}
+   val composeHost=createLiquidGlassComposeHost(this,root,tab.coerceIn(0,5),GOLD,darkThemeActive,tab==6,{index->tab=index;chosenCategory=null;show()},{tab=if(tab==6)0 else 6;show()})
    setContentView(composeHost)
    composeHost.alpha=0f
    composeHost.animate().alpha(1f).setDuration(240).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
