@@ -1,6 +1,7 @@
 package com.sha.mymoney
 
 import android.app.*
+import android.animation.ValueAnimator
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -397,9 +398,9 @@ class MainActivity:Activity(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
   for(index in 0..5){
    val glyph=navGlyph(index)
-   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)if(STYLE_INDEX==3)neoPressed(16f)else actionDrawable(18f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index)selectionDrawable(GOLD,18f)else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
-   item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],9f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true})
+   item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
   }
   nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
@@ -825,98 +826,140 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
  private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
  private val label=Paint(Paint.ANTI_ALIAS_FLAG).apply{textAlign=Paint.Align.CENTER;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)}
  private val density=resources.displayMetrics.density
+ private var activeIndex=-1
+ private var pointerX=0f
+ private var pointerY=0f
+ private var lensProgress=0f
+ private var lensAnimator:ValueAnimator?=null
  private fun dp(v:Int)=(v*density).toInt()
+ private fun entries()=values.entries.filter{it.value>0.0}
+ private fun total()=entries().sumOf{it.value}
+ private fun categoryAt(x:Float,y:Float):Int{
+  val list=entries();if(list.isEmpty()||total()<=0.0)return -1
+  val cx=width/2f;val cy=height/2f
+  val dx=x-cx;val dy=y-cy
+  val distance=kotlin.math.sqrt(dx*dx+dy*dy)
+  val maxR=minOf(width,height)*0.49f
+  if(distance>maxR)return -1
+  var angle=Math.toDegrees(kotlin.math.atan2(dy.toDouble(),dx.toDouble())).toFloat()+90f
+  if(angle<0)angle+=360f
+  var accumulated=0f
+  list.forEachIndexed{i,e->
+   val sweep=(e.value/total()*360.0).toFloat()
+   if(angle>=accumulated&&angle<accumulated+sweep)return i
+   accumulated+=sweep
+  }
+  return -1
+ }
+ private fun animateLens(show:Boolean){
+  lensAnimator?.cancel()
+  val target=if(show)1f else 0f
+  lensAnimator=ValueAnimator.ofFloat(lensProgress,target).apply{
+   duration=if(show)210L else 140L
+   addUpdateListener{lensProgress=it.animatedValue as Float;postInvalidateOnAnimation()}
+   start()
+  }
+ }
  private fun wedgePath(cx:Float,cy:Float,outer:Float,inner:Float,start:Float,sweep:Float):Path{
-  val path=Path()
-  val outerRect=RectF(cx-outer,cy-outer,cx+outer,cy+outer)
-  val innerRect=RectF(cx-inner,cy-inner,cx+inner,cy+inner)
+  val path=Path();val outerRect=RectF(cx-outer,cy-outer,cx+outer,cy+outer);val innerRect=RectF(cx-inner,cy-inner,cx+inner,cy+inner)
   path.arcTo(outerRect,start,sweep,false)
   val end=Math.toRadians((start+sweep).toDouble())
   path.lineTo(cx+kotlin.math.cos(end).toFloat()*inner,cy+kotlin.math.sin(end).toFloat()*inner)
-  path.arcTo(innerRect,start+sweep,-sweep,false)
-  path.close()
-  return path
+  path.arcTo(innerRect,start+sweep,-sweep,false);path.close();return path
  }
  private fun sectorPath(cx:Float,cy:Float,radius:Float,start:Float,sweep:Float):Path{
-  val path=Path();val rect=RectF(cx-radius,cy-radius,cx+radius,cy+radius)
-  path.moveTo(cx,cy);path.arcTo(rect,start,sweep,false);path.close();return path
+  val path=Path();val rect=RectF(cx-radius,cy-radius,cx+radius,cy+radius);path.moveTo(cx,cy);path.arcTo(rect,start,sweep,false);path.close();return path
  }
  override fun onDraw(canvas:Canvas){
   super.onDraw(canvas)
-  val entries=values.entries.filter{it.value>0.0};val total=entries.sumOf{it.value}
-  if(entries.isEmpty()||total<=0.0||width<=0||height<=0)return
+  val list=entries();val sum=total()
+  if(list.isEmpty()||sum<=0.0||width<=0||height<=0)return
   val cx=width/2f;val cy=height/2f
-  val radius=minOf(width,height)*0.47f
-  val ringOuter=radius
-  val ringInner=radius*0.76f
-  val sectorRadius=ringInner
+  val radius=minOf(width,height)*0.47f;val ringOuter=radius;val ringInner=radius*0.76f
   val colors=COLORS
-  // One infographic wheel for every UI style: matching sector wedges and a segmented percentage ring.
   var angle=-90f
-  entries.forEachIndexed{index,entry->
-   val sweep=(entry.value/total*360.0).toFloat().coerceAtMost(360f)
+  list.forEachIndexed{index,entry->
+   val sweep=(entry.value/sum*360.0).toFloat().coerceAtMost(360f)
    val color=colors[index%colors.size]
    paint.style=Paint.Style.FILL
    paint.color=Color.argb(24,Color.red(color),Color.green(color),Color.blue(color))
-   canvas.drawPath(sectorPath(cx,cy,sectorRadius,angle,sweep),paint)
+   canvas.drawPath(sectorPath(cx,cy,ringInner,angle,sweep),paint)
    paint.color=color
    canvas.drawPath(wedgePath(cx,cy,ringOuter,ringInner,angle,sweep),paint)
-   // Fine white separators keep neighbouring wedges visually distinct.
    paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(2).toFloat();paint.color=Color.argb(235,255,255,255)
-   val startRad=Math.toRadians(angle.toDouble())
-   val endRad=Math.toRadians((angle+sweep).toDouble())
-   canvas.drawLine(cx+kotlin.math.cos(startRad).toFloat()*ringInner,cy+kotlin.math.sin(startRad).toFloat()*ringInner,cx+kotlin.math.cos(startRad).toFloat()*ringOuter,cy+kotlin.math.sin(startRad).toFloat()*ringOuter,paint)
-   canvas.drawLine(cx+kotlin.math.cos(endRad).toFloat()*ringInner,cy+kotlin.math.sin(endRad).toFloat()*ringInner,cx+kotlin.math.cos(endRad).toFloat()*ringOuter,cy+kotlin.math.sin(endRad).toFloat()*ringOuter,paint)
+   val a0=Math.toRadians(angle.toDouble());val a1=Math.toRadians((angle+sweep).toDouble())
+   canvas.drawLine(cx+kotlin.math.cos(a0).toFloat()*ringInner,cy+kotlin.math.sin(a0).toFloat()*ringInner,cx+kotlin.math.cos(a0).toFloat()*ringOuter,cy+kotlin.math.sin(a0).toFloat()*ringOuter,paint)
+   canvas.drawLine(cx+kotlin.math.cos(a1).toFloat()*ringInner,cy+kotlin.math.sin(a1).toFloat()*ringInner,cx+kotlin.math.cos(a1).toFloat()*ringOuter,cy+kotlin.math.sin(a1).toFloat()*ringOuter,paint)
    paint.style=Paint.Style.FILL
-   val mid=Math.toRadians((angle+sweep/2f).toDouble())
-   val labelRadius=ringInner*0.68f
-   val lx=cx+kotlin.math.cos(mid).toFloat()*labelRadius
-   val ly=cy+kotlin.math.sin(mid).toFloat()*labelRadius
-   if(sweep>=22f){
-    label.color=if(Color.luminance(color)>0.58f)0xFF172033.toInt() else color
-    label.textSize=dp(if(sweep<38f)9 else 11).toFloat()
-    canvas.drawText((index+1).toString().padStart(2,'0'),lx,ly-dp(2),label)
-    label.typeface=Typeface.create("sans-serif",Typeface.BOLD)
-    label.textSize=dp(8).toFloat()
-    val category=entry.key.trim().take(13)
-    canvas.drawText(category,lx,ly+dp(11),label)
-    label.typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)
-   }
-   // Percentage labels sit in the outer coloured band, as in the supplied reference.
+   val mid=Math.toRadians((angle+sweep/2f).toDouble());val pr=(ringOuter+ringInner)/2f
    if(sweep>=25f){
-    val pr=(ringOuter+ringInner)/2f
-    val px=cx+kotlin.math.cos(mid).toFloat()*pr
-    val py=cy+kotlin.math.sin(mid).toFloat()*pr+dp(3)
     label.color=if(Color.luminance(color)>0.56f)0xFF172033.toInt() else Color.WHITE
     label.textSize=dp(10).toFloat()
-    canvas.drawText(String.format(Locale.US,"%.0f%%",entry.value/total*100.0),px,py,label)
+    canvas.drawText(String.format(Locale.US,"%.0f%%",entry.value/sum*100.0),cx+kotlin.math.cos(mid).toFloat()*pr,cy+kotlin.math.sin(mid).toFloat()*pr+dp(3),label)
    }
    angle+=sweep
   }
-  // Centre medallion keeps the total readable without changing the wheel layout between themes.
-  paint.style=Paint.Style.FILL;paint.color=PANEL
-  canvas.drawCircle(cx,cy,ringInner*0.27f,paint)
-  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(1).toFloat();paint.color=BORDER
-  canvas.drawCircle(cx,cy,ringInner*0.27f,paint);paint.style=Paint.Style.FILL
-  label.color=TEXT_PRIMARY;label.textSize=dp(8).toFloat()
-  canvas.drawText("TOTAL",cx,cy-dp(3),label)
-  label.textSize=dp(12).toFloat()
-  canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(12),label)
+  // Keep the centre clean: category labels are shown in the magnifying lens, never crammed into this hub.
+  paint.style=Paint.Style.FILL;paint.color=PANEL;canvas.drawCircle(cx,cy,ringInner*0.27f,paint)
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(1).toFloat();paint.color=BORDER;canvas.drawCircle(cx,cy,ringInner*0.27f,paint);paint.style=Paint.Style.FILL
+  label.color=TEXT_PRIMARY;label.textSize=dp(9).toFloat();canvas.drawText("TOTAL",cx,cy-dp(4),label)
+  label.textSize=dp(12).toFloat();canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",sum),cx,cy+dp(12),label)
+  if(activeIndex in list.indices&&lensProgress>0f)drawMagnifier(canvas,list,activeIndex,cx,cy,ringInner)
+ }
+ private fun drawMagnifier(canvas:Canvas,list:List<Map.Entry<String,Double>>,index:Int,cx:Float,cy:Float,ringInner:Float){
+  val entry=list[index];val color=COLORS[index%COLORS.size]
+  val pct=entry.value/total()*100.0
+  val lensR=dp(66).toFloat()*lensProgress
+  val offset=dp(78).toFloat()
+  val lx=pointerX.coerceIn(lensR+dp(5),width-lensR-dp(5))
+  val preferredY=if(pointerY>cy)pointerY-offset else pointerY+offset
+  val ly=preferredY.coerceIn(lensR+dp(5),height-lensR-dp(5))
+  val save=canvas.save()
+  paint.style=Paint.Style.FILL;paint.color=Color.argb(225,Color.red(PANEL),Color.green(PANEL),Color.blue(PANEL))
+  paint.setShadowLayer(dp(12).toFloat(),0f,dp(4).toFloat(),0x99000000.toInt())
+  canvas.drawCircle(lx,ly,lensR,paint);paint.clearShadowLayer()
+  canvas.save();val clip=Path().apply{addCircle(lx,ly,lensR,Path.Direction.CW)};canvas.clipPath(clip)
+  paint.color=Color.argb(55,Color.red(color),Color.green(color),Color.blue(color));canvas.drawCircle(lx,ly,lensR,paint)
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(7).toFloat();paint.strokeCap=Paint.Cap.ROUND;paint.color=color
+  val arc=RectF(lx-lensR+dp(7),ly-lensR+dp(7),lx+lensR-dp(7),ly+lensR-dp(7))
+  canvas.drawArc(arc,-90f,(pct/100.0*360.0).toFloat(),false,paint);paint.strokeCap=Paint.Cap.BUTT
+  paint.style=Paint.Style.FILL
+  label.color=TEXT_PRIMARY;label.textSize=dp(10).toFloat()
+  canvas.drawText((index+1).toString().padStart(2,'0'),lx,ly-dp(23),label)
+  label.textSize=dp(13).toFloat()
+  val name=entry.key.trim().take(15)
+  canvas.drawText(name,lx,ly-dp(5),label)
+  label.textSize=dp(10).toFloat()
+  canvas.drawText(String.format(Locale.US,"%.1f%%",pct),lx,ly+dp(12),label)
+  canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",entry.value),lx,ly+dp(27),label)
+  canvas.restore()
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(2).toFloat();paint.color=color
+  canvas.drawCircle(lx,ly,lensR,paint);paint.style=Paint.Style.FILL
+  canvas.restoreToCount(save)
+ }
+ private fun updatePointer(event:MotionEvent){
+  pointerX=event.x;pointerY=event.y
+  val next=categoryAt(pointerX,pointerY)
+  if(next!=activeIndex){activeIndex=next;if(activeIndex>=0)animateLens(true)else animateLens(false)}
+  else if(activeIndex>=0)invalidate()
  }
  override fun onTouchEvent(event:MotionEvent):Boolean{
-  if(event.action==MotionEvent.ACTION_UP){
-   val total=values.values.sum()
-   if(total<=0.0)return true
-   var angle=Math.toDegrees(kotlin.math.atan2((event.y-height/2f).toDouble(),(event.x-width/2f).toDouble())).toFloat()+90f
-   if(angle<0)angle+=360f
-   var accumulated=0f
-   values.entries.forEach{entry->
-    val sweep=(entry.value/total*360.0).toFloat()
-    if(angle>=accumulated&&angle<accumulated+sweep){onSelect(entry.key);performClick();return true}
-    accumulated+=sweep
+  when(event.actionMasked){
+   MotionEvent.ACTION_DOWN->{parent?.requestDisallowInterceptTouchEvent(true);updatePointer(event);return true}
+   MotionEvent.ACTION_MOVE,MotionEvent.ACTION_HOVER_MOVE->{updatePointer(event);return true}
+   MotionEvent.ACTION_UP->{
+    updatePointer(event)
+    if(activeIndex in entries().indices)onSelect(entries()[activeIndex].key)
+    activeIndex=-1;animateLens(false);performClick();parent?.requestDisallowInterceptTouchEvent(false);return true
    }
+   MotionEvent.ACTION_CANCEL->{activeIndex=-1;animateLens(false);parent?.requestDisallowInterceptTouchEvent(false);return true}
   }
   return true
+ }
+ override fun onHoverEvent(event:MotionEvent):Boolean{
+  if(event.action==MotionEvent.ACTION_HOVER_MOVE){updatePointer(event);return true}
+  if(event.action==MotionEvent.ACTION_HOVER_EXIT){activeIndex=-1;animateLens(false);return true}
+  return super.onHoverEvent(event)
  }
  override fun performClick():Boolean{super.performClick();return true}
 }
