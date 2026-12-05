@@ -432,6 +432,7 @@ class MainActivity:Activity(){
 
  private fun billsPage(c:LinearLayout){
   val bills=store.bills()
+  val categoryIndexes=store.categories().withIndex().associate{it.value to it.index}
   val today=LocalDate.now()
   val dated=bills.mapNotNull{b->try{b to ChronoUnit.DAYS.between(today,LocalDate.parse(b.dueDate))}catch(_:Exception){null}}
   val overdue=dated.count{it.second<0}
