@@ -1,3 +1,4 @@
+# Rebuild after Kotlin compilation fixes
 name: LoganTech Ten UI Styles APK
 on:
   workflow_dispatch:
