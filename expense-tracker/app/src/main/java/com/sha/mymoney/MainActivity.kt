@@ -40,7 +40,8 @@ import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 
 private var STYLE_INDEX = 3
-private val STYLE_NAMES = listOf("Material You","Glassmorphism","Liquid Glass","Neumorphism","Bento Grid","Neo-Brutalism","Claymorphism","Modern Skeuomorphism","Cyberpunk / Neon HUD","Swiss Minimalist","Experimental · Power Wizard","OriginOS","Samsung One UI")
+private val STYLE_NAMES = listOf("Material You","Glassmorphism","Removed","Neumorphism","Bento Grid","Neo-Brutalism","Claymorphism","Modern Skeuomorphism","Cyberpunk / Neon HUD","Swiss Minimalist","Experimental · Power Wizard","OriginOS","Samsung One UI")
+private val SELECTABLE_STYLE_INDICES = STYLE_NAMES.indices.filter { it != 2 }
 private val PALETTE_NAMES = listOf("System default","Light","Ocean blue","Emerald","Violet","Amber","Rose","Teal","Crimson","Indigo","Mint","Sunset","Graphite","Arctic","Copper")
 private val PALETTE_BASES = intArrayOf(0xFF4D9FFF.toInt(),0xFF4D9FFF.toInt(),0xFF2878D0.toInt(),0xFF168A67.toInt(),0xFF7954C8.toInt(),0xFFD99A19.toInt(),0xFFD85E91.toInt(),0xFF159E9A.toInt(),0xFFC84250.toInt(),0xFF5364C9.toInt(),0xFF63A94F.toInt(),0xFFE47742.toInt(),0xFF7B8794.toInt(),0xFF2798C5.toInt(),0xFFAD6738.toInt())
 private var BG = 0xFF080E1B.toInt()
@@ -259,6 +260,7 @@ class MainActivity:Activity(){
  private fun applyTheme(){
   val uiPrefs=getSharedPreferences("logantech_ui",MODE_PRIVATE)
   styleChoice=uiPrefs.getInt("ui_style_choice",3).coerceIn(0,STYLE_NAMES.lastIndex)
+  if(styleChoice==2){styleChoice=3;uiPrefs.edit().putInt("ui_style_choice",3).apply()}
   paletteChoice=uiPrefs.getInt("theme_choice",0).coerceIn(0,PALETTE_NAMES.lastIndex)
   STYLE_INDEX=styleChoice
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -532,16 +534,17 @@ class MainActivity:Activity(){
   c.addView(text("VISUAL STYLE",12f,MUTED))
   val themePanel=panel()
   themePanel.addView(text("Choose your interface",19f,GOLD))
-  themePanel.addView(text("Thirteen independent visual systems. Your transactions, calculations and app features stay exactly the same when you switch.",12f,MUTED))
+  themePanel.addView(text("Twelve independent visual systems. Your transactions, calculations and app features stay exactly the same when you switch.",12f,MUTED))
   val chips=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-  for(i in STYLE_NAMES.indices step 2){
+  for(i in SELECTABLE_STYLE_INDICES.indices step 2){
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-   for(j in i until minOf(i+2,STYLE_NAMES.size)){
+   for(position in i until minOf(i+2,SELECTABLE_STYLE_INDICES.size)){
+    val j=SELECTABLE_STYLE_INDICES[position]
     val selected=styleChoice==j
-    val chip=Button(this).apply{text=String.format(Locale.US,"%02d  %s",j+1,STYLE_NAMES[j]);textSize=10f;isAllCaps=false;gravity=Gravity.CENTER;setTextColor(if(selected)TEXT_PRIMARY else MUTED);background=if(selected)selectionDrawable(GOLD,14f)else surfaceDrawable(14f);setPadding(dp(3),dp(3),dp(3),dp(3));minHeight=dp(44);minimumHeight=dp(44);expressiveTouch(this);setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("ui_style_choice",j).apply();applyTheme();show()}}
+    val chip=Button(this).apply{text=String.format(Locale.US,"%02d  %s",position+1,STYLE_NAMES[j]);textSize=10f;isAllCaps=false;gravity=Gravity.CENTER;setTextColor(if(selected)TEXT_PRIMARY else MUTED);background=if(selected)selectionDrawable(GOLD,14f)else surfaceDrawable(14f);setPadding(dp(3),dp(3),dp(3),dp(3));minHeight=dp(44);minimumHeight=dp(44);expressiveTouch(this);setOnClickListener{getSharedPreferences("logantech_ui",MODE_PRIVATE).edit().putInt("ui_style_choice",j).apply();applyTheme();show()}}
     row.addView(chip,LinearLayout.LayoutParams(0,dp(46),1f).apply{setMargins(dp(5),dp(4),dp(5),dp(4))})
    }
-   if(STYLE_NAMES.size-i<2)row.addView(View(this),LinearLayout.LayoutParams(0,dp(46),1f))
+   if(SELECTABLE_STYLE_INDICES.size-i<2)row.addView(View(this),LinearLayout.LayoutParams(0,dp(46),1f))
    chips.addView(row)
   }
   themePanel.addView(chips)
