@@ -321,7 +321,7 @@ class MainActivity:Activity(){
  }
  private fun inputField():EditText=EditText(this).apply{
   val style=STYLE_INDEX.coerceIn(0,9)
-  hintTextColor=MUTED
+  setHintTextColor(MUTED)
   setTextColor(if(style==5||style==8)Color.WHITE else TEXT_PRIMARY)
   textSize=14f
   typeface=Typeface.create(if(style==8)"monospace" else "sans-serif",if(style==5)Typeface.BOLD else Typeface.NORMAL)
