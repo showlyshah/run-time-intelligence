@@ -326,6 +326,10 @@ class MainActivity:Activity(){
   textSize=14f
   typeface=Typeface.create(if(style==8)"monospace" else "sans-serif",if(style==5)Typeface.BOLD else Typeface.NORMAL)
   setPadding(dp(14),dp(11),dp(14),dp(11))
+  minHeight=dp(52);minimumHeight=dp(52)
+  includeFontPadding=true
+  isSingleLine=true
+  layoutParams=LinearLayout.LayoutParams(-1,-2).apply{setMargins(0,dp(6),0,dp(6))}
   background=when(style){
    0->rounded(PANEL,14f)
    1->rounded(0xAA1B344A.toInt(),18f)
@@ -822,113 +826,95 @@ class PieView(ctx:android.content.Context,private val values:Map<String,Double>,
  private val label=Paint(Paint.ANTI_ALIAS_FLAG).apply{textAlign=Paint.Align.CENTER;typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)}
  private val density=resources.displayMetrics.density
  private fun dp(v:Int)=(v*density).toInt()
- override fun onAttachedToWindow(){
-  super.onAttachedToWindow();alpha=0f
-  scaleX=if(STYLE_INDEX==2||STYLE_INDEX==6)0.88f else 0.96f;scaleY=scaleX
-  rotation=if(STYLE_INDEX==2)-3f else 0f
-  animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f)
-   .setDuration(when(STYLE_INDEX){2,6->420;5,8->120;else->260})
-   .setInterpolator(when(STYLE_INDEX){2,6->android.view.animation.OvershootInterpolator(1.1f);5,8->android.view.animation.LinearInterpolator();else->android.view.animation.DecelerateInterpolator()}).start()
- }
- private fun drawWedge(canvas:Canvas,cx:Float,cy:Float,radius:Float,start:Float,sweep:Float,color:Int,gap:Float,style:Int){
-  val rect=RectF(cx-radius,cy-radius,cx+radius,cy+radius)
+ private fun wedgePath(cx:Float,cy:Float,outer:Float,inner:Float,start:Float,sweep:Float):Path{
   val path=Path()
-  path.moveTo(cx,cy);path.arcTo(rect,start+gap/2f,(sweep-gap).coerceAtLeast(0.8f),false);path.close()
-  paint.color=color;paint.style=Paint.Style.FILL;paint.clearShadowLayer()
-  when(style){
-   1,2,6,8->paint.setShadowLayer(dp(if(style==8)9 else 5).toFloat(),0f,dp(2).toFloat(),Color.argb(90,Color.red(color),Color.green(color),Color.blue(color)))
-   3->paint.setShadowLayer(dp(4).toFloat(),dp(2).toFloat(),dp(3).toFloat(),0x55000000)
-  }
-  canvas.drawPath(path,paint);paint.clearShadowLayer()
-  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(when(style){5->3;7->2;9->1;else->1}).toFloat()
-  paint.color=when(style){5->Color.BLACK;7->0xFFE5E9EC.toInt();8->0xFF00F5FF.toInt();9->BORDER;else->Color.argb(220,255,255,255)}
-  canvas.drawPath(path,paint);paint.style=Paint.Style.FILL
+  val outerRect=RectF(cx-outer,cy-outer,cx+outer,cy+outer)
+  val innerRect=RectF(cx-inner,cy-inner,cx+inner,cy+inner)
+  path.arcTo(outerRect,start,sweep,false)
+  val end=Math.toRadians((start+sweep).toDouble())
+  path.lineTo(cx+kotlin.math.cos(end).toFloat()*inner,cy+kotlin.math.sin(end).toFloat()*inner)
+  path.arcTo(innerRect,start+sweep,-sweep,false)
+  path.close()
+  return path
+ }
+ private fun sectorPath(cx:Float,cy:Float,radius:Float,start:Float,sweep:Float):Path{
+  val path=Path();val rect=RectF(cx-radius,cy-radius,cx+radius,cy+radius)
+  path.moveTo(cx,cy);path.arcTo(rect,start,sweep,false);path.close();return path
  }
  override fun onDraw(canvas:Canvas){
   super.onDraw(canvas)
-  val entries=values.entries.filter{it.value>0};val total=entries.sumOf{it.value};if(total<=0||width<=0||height<=0)return
-  val style=STYLE_INDEX.coerceIn(0,9);val cx=width/2f;val cy=height/2f
-  val size=minOf(width,height).toFloat();val outer=size/2f-dp(18).toFloat()
-  val inner=when(style){0->outer*.47f;1->outer*.34f;2->outer*.39f;3->outer*.48f;4->outer*.37f;5->outer*.32f;6->outer*.43f;7->outer*.42f;8->outer*.43f;else->outer*.50f}
-  val colors=if(style==9)intArrayOf(0xFF202832.toInt(),0xFF53616D.toInt(),0xFF87939C.toInt(),0xFFB5BEC4.toInt()) else COLORS
-  // Each theme gets a distinct infographic treatment, while retaining the same category data and tap targets.
-  if(style==1||style==8){
-   val rings=if(style==8)3 else 2
-   for(ring in 0 until rings){
-    val radius=outer-ring*dp(if(style==8)12 else 10).toFloat()
-    var a=-90f
-    entries.forEachIndexed{i,e->
-     val sweep=(e.value/total*360.0).toFloat()
-     paint.color=colors[i%colors.size];paint.style=Paint.Style.STROKE
-     paint.strokeWidth=dp(if(style==8)8 else 10).toFloat()
-     paint.strokeCap=if(style==1)Paint.Cap.ROUND else Paint.Cap.BUTT
-     if(style==8)paint.setShadowLayer(dp(7).toFloat(),0f,0f,paint.color)
-     canvas.drawArc(RectF(cx-radius,cy-radius,cx+radius,cy+radius),a+1f,(sweep-2f).coerceAtLeast(0.5f),false,paint)
-     paint.clearShadowLayer();a+=sweep
-    }
-   }
-  }else{
-   var a=-90f
-   entries.forEachIndexed{i,e->
-    val sweep=(e.value/total*360.0).toFloat()
-    val explode=if(style==2)dp(5).toFloat() else 0f
-    val mid=Math.toRadians((a+sweep/2f).toDouble())
-    val ox=kotlin.math.cos(mid).toFloat()*explode;val oy=kotlin.math.sin(mid).toFloat()*explode
-    val r=outer-(if(style==3)dp(2) else 0)
-    drawWedge(canvas,cx+ox,cy+oy,r,a,sweep,colors[i%colors.size],when(style){0->3f;2->2f;3->1f;4->0.7f;5->1.5f;6->1f;7->2f;else->1f},style)
-    a+=sweep
-   }
-  }
-  // Secondary rings and radial dividers create the infographic / segmented-wheel look.
-  paint.style=Paint.Style.STROKE
-  when(style){
-   0->{paint.color=Color.WHITE;paint.strokeWidth=dp(3).toFloat();canvas.drawCircle(cx,cy,outer,paint);canvas.drawCircle(cx,cy,inner,paint)}
-   2->{paint.color=Color.argb(150,255,255,255);paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,outer+dp(4),paint)}
-   3->{paint.color=0x55FFFFFF;paint.strokeWidth=dp(3).toFloat();canvas.drawCircle(cx,cy,outer-dp(3),paint)}
-   4->{paint.color=TEXT_PRIMARY;paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,inner,paint)}
-   5->{paint.color=Color.BLACK;paint.strokeWidth=dp(4).toFloat();canvas.drawCircle(cx,cy,outer,paint);canvas.drawCircle(cx,cy,inner,paint)}
-   6->{paint.color=0x66FFFFFF;paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,outer,paint)}
-   7->{paint.color=0xFFB8C3CC.toInt();paint.strokeWidth=dp(4).toFloat();canvas.drawCircle(cx,cy,outer,paint);paint.strokeWidth=dp(2).toFloat();canvas.drawCircle(cx,cy,inner,paint)}
-   9->{paint.color=BORDER;paint.strokeWidth=dp(1).toFloat();canvas.drawCircle(cx,cy,outer,paint);canvas.drawCircle(cx,cy,inner,paint)}
-  }
-  paint.style=Paint.Style.FILL
-  // Number/icon markers positioned in the middle of each radial segment.
+  val entries=values.entries.filter{it.value>0.0};val total=entries.sumOf{it.value}
+  if(entries.isEmpty()||total<=0.0||width<=0||height<=0)return
+  val cx=width/2f;val cy=height/2f
+  val radius=minOf(width,height)*0.47f
+  val ringOuter=radius
+  val ringInner=radius*0.76f
+  val sectorRadius=ringInner
+  val colors=COLORS
+  // One infographic wheel for every UI style: matching sector wedges and a segmented percentage ring.
   var angle=-90f
-  entries.forEachIndexed{i,e->
-   val sweep=(e.value/total*360.0).toFloat();val mid=Math.toRadians((angle+sweep/2f).toDouble())
-   val markerRadius=if(style==1||style==8)outer-dp(18) else (outer+inner)/2f
-   val mx=cx+kotlin.math.cos(mid).toFloat()*markerRadius;val my=cy+kotlin.math.sin(mid).toFloat()*markerRadius
-   if(style==4||style==5||style==8){
-    paint.color=if(style==5)Color.BLACK else if(style==8)0xFF06121B.toInt() else PANEL
-    canvas.drawRoundRect(RectF(mx-dp(12),my-dp(12),mx+dp(12),my+dp(12)),dp(if(style==5)0 else 6).toFloat(),dp(if(style==5)0 else 6).toFloat(),paint)
+  entries.forEachIndexed{index,entry->
+   val sweep=(entry.value/total*360.0).toFloat().coerceAtMost(360f)
+   val color=colors[index%colors.size]
+   paint.style=Paint.Style.FILL
+   paint.color=Color.argb(24,Color.red(color),Color.green(color),Color.blue(color))
+   canvas.drawPath(sectorPath(cx,cy,sectorRadius,angle,sweep),paint)
+   paint.color=color
+   canvas.drawPath(wedgePath(cx,cy,ringOuter,ringInner,angle,sweep),paint)
+   // Fine white separators keep neighbouring wedges visually distinct.
+   paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(1.5f).toFloat();paint.color=Color.argb(235,255,255,255)
+   val startRad=Math.toRadians(angle.toDouble())
+   val endRad=Math.toRadians((angle+sweep).toDouble())
+   canvas.drawLine(cx+kotlin.math.cos(startRad).toFloat()*ringInner,cy+kotlin.math.sin(startRad).toFloat()*ringInner,cx+kotlin.math.cos(startRad).toFloat()*ringOuter,cy+kotlin.math.sin(startRad).toFloat()*ringOuter,paint)
+   canvas.drawLine(cx+kotlin.math.cos(endRad).toFloat()*ringInner,cy+kotlin.math.sin(endRad).toFloat()*ringInner,cx+kotlin.math.cos(endRad).toFloat()*ringOuter,cy+kotlin.math.sin(endRad).toFloat()*ringOuter,paint)
+   paint.style=Paint.Style.FILL
+   val mid=Math.toRadians((angle+sweep/2f).toDouble())
+   val labelRadius=ringInner*0.68f
+   val lx=cx+kotlin.math.cos(mid).toFloat()*labelRadius
+   val ly=cy+kotlin.math.sin(mid).toFloat()*labelRadius
+   if(sweep>=22f){
+    label.color=if(Color.luminance(color)>0.58f)0xFF172033.toInt() else color
+    label.textSize=dp(if(sweep<38f)9 else 11).toFloat()
+    canvas.drawText((index+1).toString().padStart(2,'0'),lx,ly-dp(2),label)
+    label.typeface=Typeface.create("sans-serif",Typeface.BOLD)
+    label.textSize=dp(8).toFloat()
+    val category=entry.key.trim().take(13)
+    canvas.drawText(category,lx,ly+dp(11),label)
+    label.typeface=Typeface.create("sans-serif-medium",Typeface.BOLD)
    }
-   label.color=if(style==5)Color.WHITE else if(style==8)0xFFBFFFFF.toInt() else if(style==9)TEXT_PRIMARY else Color.WHITE
-   label.textSize=dp(if(style==8)9 else 11).toFloat()
-   canvas.drawText(if(entries.size<=10)(i+1).toString().padStart(2,'0') else categoryIcon(e.key),mx,my+dp(4).toFloat(),label)
+   // Percentage labels sit in the outer coloured band, as in the supplied reference.
+   if(sweep>=25f){
+    val pr=(ringOuter+ringInner)/2f
+    val px=cx+kotlin.math.cos(mid).toFloat()*pr
+    val py=cy+kotlin.math.sin(mid).toFloat()*pr+dp(3)
+    label.color=if(Color.luminance(color)>0.56f)0xFF172033.toInt() else Color.WHITE
+    label.textSize=dp(10).toFloat()
+    canvas.drawText(String.format(Locale.US,"%.0f%%",entry.value/total*100.0),px,py,label)
+   }
    angle+=sweep
   }
-  // Style-specific centre plate.
-  paint.style=Paint.Style.FILL
-  paint.color=when(style){1->0xFF18334D.toInt();2->0xE8DDF4FA.toInt();3->PANEL;4->BG;5->Color.BLACK;6->0xFFECE5F6.toInt();7->0xFF424B53.toInt();8->0xFF06121B.toInt();else->PANEL}
-  canvas.drawCircle(cx,cy,inner-dp(3).toFloat(),paint)
-  if(style==7){paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(3).toFloat();paint.color=0xFFD6DCE0.toInt();canvas.drawCircle(cx,cy,inner-dp(5).toFloat(),paint)}
-  if(style==8){
-   paint.style=Paint.Style.STROKE;paint.color=0xFF00F5FF.toInt();paint.strokeWidth=dp(1).toFloat()
-   for(k in 0 until 48){val a=Math.toRadians(k*7.5);val r1=inner+dp(5);val r2=inner+dp(if(k%4==0)12 else 8);canvas.drawLine(cx+kotlin.math.cos(a).toFloat()*r1,cy+kotlin.math.sin(a).toFloat()*r1,cx+kotlin.math.cos(a).toFloat()*r2,cy+kotlin.math.sin(a).toFloat()*r2,paint)}
-  }
-  label.color=if(style==2||style==6)0xFF172033.toInt() else if(style==5||style==8)Color.WHITE else TEXT_PRIMARY
-  label.textSize=dp(when(style){5,8->9;9->10;else->11}).toFloat()
-  canvas.drawText(if(style==8)"TOTAL / INR" else "TOTAL SPENDING",cx,cy-dp(5),label)
-  label.textSize=dp(when(style){5,8->14;9->15;else->17}).toFloat()
-  canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(16),label)
+  // Centre medallion keeps the total readable without changing the wheel layout between themes.
+  paint.style=Paint.Style.FILL;paint.color=PANEL
+  canvas.drawCircle(cx,cy,ringInner*0.27f,paint)
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=dp(1).toFloat();paint.color=BORDER
+  canvas.drawCircle(cx,cy,ringInner*0.27f,paint);paint.style=Paint.Style.FILL
+  label.color=TEXT_PRIMARY;label.textSize=dp(8).toFloat()
+  canvas.drawText("TOTAL",cx,cy-dp(3),label)
+  label.textSize=dp(12).toFloat()
+  canvas.drawText("₹"+String.format(Locale("en","IN"),"%.0f",total),cx,cy+dp(12),label)
  }
  override fun onTouchEvent(event:MotionEvent):Boolean{
   if(event.action==MotionEvent.ACTION_UP){
-   val cx=width/2f;val cy=height/2f
-   var angle=Math.toDegrees(kotlin.math.atan2((event.y-cy).toDouble(),(event.x-cx).toDouble())).toFloat()+90f
+   val total=values.values.sum()
+   if(total<=0.0)return true
+   var angle=Math.toDegrees(kotlin.math.atan2((event.y-height/2f).toDouble(),(event.x-width/2f).toDouble())).toFloat()+90f
    if(angle<0)angle+=360f
-   var acc=0f;val total=values.values.sum()
-   values.entries.forEach{entry->val sweep=(entry.value/total*360f).toFloat();if(angle>=acc&&angle<acc+sweep){onSelect(entry.key);performClick();return true};acc+=sweep}
+   var accumulated=0f
+   values.entries.forEach{entry->
+    val sweep=(entry.value/total*360.0).toFloat()
+    if(angle>=accumulated&&angle<accumulated+sweep){onSelect(entry.key);performClick();return true}
+    accumulated+=sweep
+   }
   }
   return true
  }
