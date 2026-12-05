@@ -1,5 +1,7 @@
 package com.sha.mymoney
 
+import com.example.liquidglass.LiquidGlassTabBar
+
 import android.app.*
 import android.animation.ValueAnimator
 import android.Manifest
@@ -457,18 +459,38 @@ class MainActivity:Activity(){
   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;clipChildren=false;clipToPadding=false}
   body.addView(content);root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
   when(tab){0->records(content);1->analysis(content);2->budgetsPage(content);3->accountsPage(content);4->categoriesPage(content);5->billsPage(content);6->aboutPage(content);7->transferHistoryPage(content)}
-  val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=if(STYLE_INDEX==3)0f else dp(5).toFloat();if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
-  val labels=listOf("📒  Records","📊  Analysis","🎯  Budgets","🏦  Accounts","🎨  Categories","🧾  Bills")
-  val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
-  for(index in 0..5){
-   val glyph=navGlyph(index)
-   val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index){if(STYLE_INDEX==2)liquidGlassAction(18f)else selectionDrawable(GOLD,18f)}else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
-   item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
-   item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
-   row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
+  if(STYLE_INDEX==2){
+   val titles=listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")
+   val nav=LiquidGlassTabBar(this).apply{
+    setTabs(titles.mapIndexed{index,title->LiquidGlassTabBar.TabItem(title,TextGlyphDrawable(navGlyph(index)))})
+    selectedTintColor=GOLD
+    selectedIndex=tab.coerceIn(0,5)
+    cornerRadius=dp(24).toFloat()
+    glassTint=if(darkThemeActive)0x66334D6B else 0x66FFFFFF
+    blurAmount=0.075f
+    saturation=155f
+    aberrationIntensity=2.2f
+    enableDynamicBackground=true
+    enableAdaptiveTint=true
+    enableSensorHighlight=Build.VERSION.SDK_INT>=33
+    onTabSelected={index->tab=index;chosenCategory=null;show()}
+   }
+   root.addView(nav,LinearLayout.LayoutParams(-1,dp(76)).apply{topMargin=dp(8)})
+  }else{
+   val nav=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;background=surfaceDrawable(24f);elevation=if(STYLE_INDEX==3)0f else dp(5).toFloat();if(STYLE_INDEX==3)setLayerType(View.LAYER_TYPE_SOFTWARE,null);setPadding(dp(7),dp(7),dp(7),dp(7))}
+   val labels=listOf("📒  Records","📊  Analysis","🎯  Budgets","🏦  Accounts","🎨  Categories","🧾  Bills")
+   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER}
+   for(index in 0..5){
+    val glyph=navGlyph(index)
+    val item=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(2),dp(5),dp(2),dp(5));background=if(tab==index){if(STYLE_INDEX==2)liquidGlassAction(18f)else selectionDrawable(GOLD,18f)}else null;setOnClickListener{tab=index;chosenCategory=null;show()}}
+    item.addView(text(glyph,17f,if(tab==index)GOLD else MUTED).apply{gravity=Gravity.CENTER;setPadding(0,0,0,dp(1))})
+    item.addView(text(listOf("Records","Analysis","Budgets","Accounts","Categories","Bills")[index],if(STYLE_INDEX==12)10f else 8.5f,TEXT_PRIMARY).apply{gravity=Gravity.CENTER;setPadding(0,0,0,0);isSingleLine=true;maxLines=1;includeFontPadding=false;ellipsize=android.text.TextUtils.TruncateAt.END})
+    row.addView(item,LinearLayout.LayoutParams(0,dp(52),1f).apply{setMargins(dp(1),0,dp(1),0)})
+   }
+   nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
+   root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
+ 
   }
-  nav.addView(row,LinearLayout.LayoutParams(-1,dp(52)))
-  root.addView(nav,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)})
   applyConsistentSpacing(content)
   setContentView(root)
   root.alpha=0f;root.translationY=if(STYLE_INDEX==4)dp(18).toFloat() else 0f
@@ -1138,4 +1160,21 @@ class BillReminderWorker(context:android.content.Context,params:androidx.work.Wo
    androidx.work.ListenableWorker.Result.success()
   }catch(_:Exception){androidx.work.ListenableWorker.Result.retry()}
  }
+}
+
+/** Small vector-like text glyph drawable used by the Liquid Glass tab bar. */
+private class TextGlyphDrawable(private val glyph:String):android.graphics.drawable.Drawable(){
+ private val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL);textAlign=Paint.Align.CENTER}
+ override fun draw(canvas:Canvas){
+  val b=bounds
+  paint.textSize=b.height()*0.72f
+  val baseline=b.exactCenterY()-(paint.ascent()+paint.descent())/2f
+  canvas.drawText(glyph,b.exactCenterX(),baseline,paint)
+ }
+ override fun setAlpha(alpha:Int){paint.alpha=alpha;invalidateSelf()}
+ override fun setColorFilter(colorFilter:android.graphics.ColorFilter?){paint.colorFilter=colorFilter;invalidateSelf()}
+ @Suppress("DEPRECATION") override fun getOpacity():Int=android.graphics.PixelFormat.TRANSLUCENT
+ override fun getIntrinsicWidth():Int=dpIntrinsic(26)
+ override fun getIntrinsicHeight():Int=dpIntrinsic(26)
+ private fun dpIntrinsic(value:Int)= (value*1.0f).toInt()
 }
